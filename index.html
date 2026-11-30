@@ -1,0 +1,3636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VAISHNO TECH" />
+    <link id="pwa-manifest-link" rel="manifest" href="" />
+    <title>VAISHNO TECH — Quotation & Item Purchase Tracker</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Plus Jakarta Sans & Inter Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2pdf.js for Direct A4 PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Identity Services for Optional Google Drive Auto-Sync -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 18%, #f8fafc 100%);
+          -webkit-tap-highlight-color: transparent;
+          color: #0f172a;
+        }
+
+        h1, h2, h3, .font-display {
+          font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        /* Modern Mobile Card & Input Polish */
+        .vt-card {
+          background: #ffffff;
+          border-radius: 1.25rem;
+          border: 1px solid rgba(226, 232, 240, 0.9);
+          box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04), 0 1px 3px -1px rgba(15, 23, 42, 0.03);
+          transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .vt-card:focus-within {
+          border-color: rgba(59, 130, 246, 0.35);
+          box-shadow: 0 6px 18px -4px rgba(30, 58, 138, 0.08);
+        }
+
+        input, select, textarea {
+          transition: all 0.15s ease;
+        }
+
+        ::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 9999px;
+        }
+
+        /* Full-Page A4 Quotation Sheet Exact Proportions (210mm width = 794px at 96dpi, dynamic height) */
+        .a4-sheet {
+          width: 794px;
+          min-height: auto;
+          background-color: #ffffff;
+          color: #0f172a;
+          padding: 24px 28px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          font-family: 'Inter', Arial, sans-serif;
+        }
+
+        /* Clean Multi-Page PDF Flow Rules */
+        .a4-sheet tr {
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+        .a4-sheet thead {
+          display: table-header-group;
+        }
+        .a4-sheet .no-break-block {
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+          html, body {
+            width: 210mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+          }
+          #app-shell,
+          #pdf-modal-header,
+          #toast-banner,
+          #offscreen-pdf-stage,
+          #gdrive-modal,
+          .no-print {
+            display: none !important;
+          }
+          #pdf-preview-modal {
+            position: static !important;
+            inset: auto !important;
+            background: #ffffff !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+            display: block !important;
+          }
+          #pdf-scroll-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+            display: block !important;
+          }
+          #pdf-scale-wrapper {
+            transform: none !important;
+            width: 794px !important;
+            height: auto !important;
+            margin: 0 !important;
+          }
+          #pdf-sheet {
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+            width: 794px !important;
+            min-height: auto !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+        }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+<!-- Toast Notification Banner -->
+<div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">Saved successfully</span>
+</div>
+
+<!-- Main Application Shell -->
+<div id="app-shell" class="max-w-3xl w-full mx-auto flex-1 flex flex-col bg-slate-50/90 min-h-screen shadow-xl shadow-slate-900/5 pb-44">
+
+    <!-- Top Sticky Executive Gradient App Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white px-3.5 py-3 shadow-lg shadow-slate-950/15 border-b border-white/10 flex items-center justify-between gap-2">
+        <div onclick="switchTab('company')" title="Edit Company Logo & Details" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
+            <!-- Custom Geometric VAISHNO TECH Logo or Uploaded Logo -->
+            <div id="header-logo-container" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-md border border-white/20 overflow-hidden group-hover:ring-2 group-hover:ring-blue-400 transition">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                    <polyline points="7.5 9.5 12 16.5 16.5 9.5"></polyline>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 id="header-company-name" class="font-extrabold text-sm sm:text-base tracking-tight truncate group-hover:text-blue-300 transition">VAISHNO TECH</h1>
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="header-quote-badge" class="text-[10px] font-extrabold bg-blue-500/25 text-blue-200 border border-blue-400/30 px-2 py-0.2 rounded-full shrink-0 tracking-wide">
+              VT-2026-001
+            </span>
+                    <p class="text-[10px] text-slate-400 truncate hidden xs:inline">Smart Billing</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Active User Switcher (Roshan / Kishan) -->
+            <button id="user-switch-btn" onclick="openUserSelectModal()" title="Switch Active User (Roshan / Kishan)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-xs font-extrabold border border-indigo-400/40 shadow-sm">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-white"></i>
+                <span id="active-user-label" class="text-white">Roshan</span>
+            </button>
+
+            <!-- Google Sheets & Drive Live Sync Button -->
+            <button id="gdrive-header-btn" onclick="openGoogleDriveModal()" title="Google Sheets & Drive Sync"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-xs font-semibold border border-white/10 backdrop-blur-xs">
+                <i id="gdrive-status-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span id="gdrive-status-text" class="hidden sm:inline text-sky-300">Sync</span>
+            </button>
+
+            <!-- Privacy Eye Toggle Button -->
+            <button id="privacy-toggle-btn" onclick="toggleProfitPrivacy()" title="Show/Hide Purchase Prices & Profit/Loss"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-xs font-semibold border border-white/10 backdrop-blur-xs">
+                <i id="privacy-eye-icon" data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span id="privacy-eye-text" class="hidden sm:inline text-emerald-400">Margin ON</span>
+            </button>
+
+            <!-- + New Button -->
+            <button onclick="resetToNewQuotation()"
+                    class="flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 active:scale-95 transition text-xs font-extrabold shadow-md shadow-blue-600/30 border border-blue-400/30">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: CREATE / EDIT QUOTATION                            -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-quote" class="flex-1 p-3 sm:p-4 space-y-4">
+
+        <!-- Quotation Meta Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="hash" class="w-3.5 h-3.5 text-blue-600"></i>
+                    Quotation Details
+                </h2>
+                <div class="flex items-center gap-1.5">
+            <span id="quote-creator-pill" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+              By: Roshan
+            </span>
+                    <span id="editing-mode-pill" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+              Editing Existing Quote
+            </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1 flex items-center gap-1">
+                        <span>Quotation No.</span>
+                        <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i>
+                    </label>
+                    <input type="text" id="q-number" readonly title="Auto-generated unique Quotation Number (Locked)"
+                           class="w-full text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 cursor-not-allowed select-all focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Date (DD/MM/YYYY)</label>
+                    <input type="text" id="q-date"
+                           class="w-full text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">GST Rate</label>
+                    <select id="q-gst-rate" onchange="handleGstRateChange()"
+                            class="w-full text-xs sm:text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="18" selected>GST 18%</option>
+                        <option value="0">GST 0% (Exempt)</option>
+                        <option value="12">GST 12%</option>
+                        <option value="28">GST 28%</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Round Off</label>
+                    <select id="q-round-mode" onchange="recalculateQuotationTotals()"
+                            class="w-full text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="auto" selected>Auto Nearest ₹1</option>
+                        <option value="none">No Round Off</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Validity Note</label>
+                <input type="text" id="q-validity" value="Quotation valid 7 days only"
+                       class="w-full text-xs sm:text-sm font-medium text-slate-700 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+        </section>
+
+        <!-- Customer / Client Details Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-blue-600"></i>
+                    Customer / Client Details
+                </h2>
+                <span id="saved-clients-count-pill" class="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
+            0 Saved Clients
+          </span>
+            </div>
+
+            <!-- Quick Select Saved Client Dropdown (Clients auto-save when creating/saving quotation) -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                    Select Saved Client (Auto-Fill Details)
+                </label>
+                <select id="saved-client-selector" onchange="handleSavedClientSelect(this.value)"
+                        class="w-full text-xs sm:text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- New Client (Fill details below) --</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Customer Name</label>
+                    <input type="text" id="cust-name" onblur="autoSaveQuoteClientOnBlur()" placeholder="e.g., Mr. Rajesh Sharma"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Company / Firm Name</label>
+                    <input type="text" id="cust-company" onblur="autoSaveQuoteClientOnBlur()" placeholder="e.g., Apex Enterprises Pvt. Ltd."
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Phone / GSTIN</label>
+                    <input type="text" id="cust-phone-gst" onblur="autoSaveQuoteClientOnBlur()" placeholder="e.g., 98300XXXXX / 19ABCDE1234F1Z5"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Address</label>
+                    <input type="text" id="cust-address" onblur="autoSaveQuoteClientOnBlur()" placeholder="e.g., Salt Lake Sector V, Kolkata"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Line Items Entry Section -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="list-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+                    Quotation Items
+                </h2>
+                <span class="text-[11px] text-slate-400 font-medium">Type item name for saved purchase rate</span>
+            </div>
+
+            <div id="quotation-rows-container" class="space-y-3">
+                <!-- Dynamic Item Rows Rendered Here -->
+            </div>
+
+            <button onclick="addQuotationRow()"
+                    class="w-full py-2.5 rounded-xl border-2 border-dashed border-blue-300 text-blue-700 hover:bg-blue-50 active:scale-[0.99] transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>+ Add Item Row</span>
+            </button>
+
+            <!-- Service / Installation Charge Section (Without GST 0% / With GST 18%) -->
+            <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-3.5 h-3.5 text-blue-600"></i>
+              Service / Installation Charge
+            </span>
+
+                    <!-- 2-State Toggle Pill: Without GST (0%) vs With GST (18%) -->
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0" role="group">
+                        <button type="button" id="service-gst-off-btn" onclick="setServiceWithGst(false)"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-xs transition">
+                            Without GST (0%)
+                        </button>
+                        <button type="button" id="service-gst-on-btn" onclick="setServiceWithGst(true)"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                            With GST (18%)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="col-span-7 sm:col-span-8">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Service Description</label>
+                        <input type="text" id="service-desc" value="Installation & Service Charge"
+                               placeholder="e.g., Installation & Service Charge"
+                               class="w-full text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="col-span-5 sm:col-span-4">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Service Amount (₹)</label>
+                        <input type="number" id="service-amount" min="0" step="0.01" placeholder="0.00"
+                               oninput="recalculateQuotationTotals()"
+                               class="w-full text-xs sm:text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Totals Breakdown Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm bg-gradient-to-br from-white to-slate-50/90">
+            <div class="flex justify-between text-slate-600">
+                <span>Sub Total</span>
+                <span id="summary-subtotal" class="font-bold text-slate-900">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+                <span id="summary-gst-label">GST (18%)</span>
+                <span id="summary-gst" class="font-bold text-slate-900">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+                <span>Round Off</span>
+                <span id="summary-roundoff" class="font-bold text-slate-900">₹0.00</span>
+            </div>
+            <div class="border-t border-slate-200 pt-2 flex justify-between items-center text-sm sm:text-base font-extrabold text-blue-900">
+                <span>GRAND TOTAL</span>
+                <span id="summary-grandtotal">₹0.00</span>
+            </div>
+        </section>
+
+        <!-- Internal Comments & Notes (Roshan & Kishan Only - Not Printed on PDF) -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5 border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/25">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                    <i data-lucide="message-square" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    Team Comments (Roshan & Kishan)
+                </h2>
+                <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+            Hidden from Client PDF
+          </span>
+            </div>
+
+            <div id="quote-comments-list" class="space-y-2 max-h-48 overflow-y-auto">
+                <div class="text-xs text-slate-400 italic py-1">No comments yet. Add a note for Kishan or Roshan below.</div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <input type="text" id="new-comment-input" placeholder="Write a comment (e.g., Advance received, urgent delivery)..."
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();addQuoteComment();}"
+                       class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" onclick="addQuoteComment()"
+                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-bold flex items-center gap-1 shrink-0 shadow-xs">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>Post</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PURCHASE ITEMS MASTER (CLEAN START — ZERO SAMPLES) -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-items" class="hidden flex-1 p-3 sm:p-4 space-y-4">
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="plus-square" class="w-4 h-4 text-blue-600"></i>
+                    <span id="purchase-form-title">Add Purchase Item</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Save only Item Name & Purchase Price. Sale rate is entered directly while making a quotation.
+                </p>
+            </div>
+
+            <input type="hidden" id="edit-purchase-id" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Item Name</label>
+                    <input type="text" id="purchase-item-name" placeholder="e.g., Hikvision 2MP Dome Camera"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Purchase Price (₹)</label>
+                    <input type="number" id="purchase-item-price" step="0.01" min="0" placeholder="e.g., 500"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="savePurchaseItem()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span id="purchase-save-btn-text">Save Purchase Item</span>
+                </button>
+                <button id="purchase-cancel-edit-btn" onclick="cancelEditPurchaseItem()"
+                        class="hidden py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </section>
+
+        <!-- Search & List of Saved Purchase Items -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Saved Purchase Items (<span id="purchase-list-total">0</span>)
+                </h3>
+                <div class="relative w-44 sm:w-60">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="purchase-search-input" oninput="renderPurchaseItemsList()" placeholder="Search item..."
+                           class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+
+            <div id="purchase-items-list" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: SAVED QUOTATIONS HISTORY                           -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-saved" class="hidden flex-1 p-3 sm:p-4 space-y-4">
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>Saved Quotations</span>
+                        <button onclick="pullFromGoogleSheets(true)" title="Refresh from Google Sheet"
+                                class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </h2>
+                    <p class="text-xs text-slate-500">Synced across Roshan & Kishan's phones via Google Sheets.</p>
+                </div>
+                <div class="relative w-40 sm:w-56">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="saved-search-input" oninput="renderSavedQuotationsList()" placeholder="Search quote/client..."
+                           class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+
+            <div id="saved-quotations-list" class="space-y-2.5">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB: SAVED CLIENTS MASTER (EDIT & DELETE CLIENTS)         -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-clients" class="hidden flex-1 p-3 sm:p-4 space-y-4">
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="user-cog" class="w-4 h-4 text-blue-600"></i>
+                    <span id="client-form-title">Edit / Add Client Details</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Clients are automatically saved when you create a quotation. You can also edit or add clients here.
+                </p>
+            </div>
+
+            <input type="hidden" id="edit-client-id" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Customer Name</label>
+                    <input type="text" id="master-client-name" placeholder="e.g., Mr. Rajesh Sharma"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Company / Firm Name</label>
+                    <input type="text" id="master-client-company" placeholder="e.g., Apex Enterprises Pvt. Ltd."
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Phone / GSTIN</label>
+                    <input type="text" id="master-client-phone" placeholder="e.g., 98300XXXXX / 19ABCDE1234F1Z5"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Address</label>
+                    <input type="text" id="master-client-address" placeholder="e.g., Salt Lake Sector V, Kolkata"
+                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="saveMasterClientForm()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span id="client-save-btn-text">Save Client</span>
+                </button>
+                <button type="button" id="client-cancel-edit-btn" onclick="cancelEditMasterClient()"
+                        class="hidden py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </section>
+
+        <!-- Search & List of Saved Clients -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span>Saved Clients (<span id="clients-list-total">0</span>)</span>
+                    <button type="button" onclick="pullFromGoogleSheets(true)" title="Sync Clients from Google Sheet"
+                            class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 flex items-center gap-1 normal-case">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Sync</span>
+                    </button>
+                </h3>
+                <div class="relative w-44 sm:w-60">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="clients-search-input" oninput="renderMasterClientsList()" placeholder="Search client..."
+                           class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+
+            <div id="master-clients-list" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: COMPANY SETTINGS, LOGO, STAMP & SIGNATURE EDITOR   -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-company" class="hidden flex-1 p-3 sm:p-4 space-y-4">
+        <!-- Logo Upload & Preview Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="image" class="w-4 h-4 text-blue-600"></i>
+                    <span>Company Logo Icon</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Upload your company logo (PNG/JPG/WebP). It will appear in the header and on your A4 PDF quotations.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div id="company-logo-preview-box" class="w-16 h-16 rounded-2xl bg-blue-600 border-2 border-slate-300 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                        <polyline points="7.5 9.5 12 16.5 16.5 9.5"></polyline>
+                    </svg>
+                </div>
+
+                <div class="flex-1 flex flex-wrap gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Upload Logo</span>
+                        <input type="file" id="company-logo-upload" accept="image/png,image/jpeg,image/webp" onchange="handleCompanyLogoUpload(event)" class="hidden" />
+                    </label>
+                    <button type="button" onclick="resetCompanyLogo()"
+                            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset Default VT Logo</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Authorized Stamp & Signature Upload Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="stamp" class="w-4 h-4 text-blue-600"></i>
+                    <span>Authorized Stamp / Seal & Signature</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Upload transparent PNG or clean white-background photos of your Stamp and Signature. They will automatically appear at the bottom-right of your A4 PDF quotation.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Company Stamp / Seal Box -->
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800">Company Stamp / Seal</span>
+                        <span id="stamp-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not Set</span>
+                    </div>
+                    <div id="company-stamp-preview-box" class="h-24 w-full rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden p-2">
+                        <span class="text-[11px] text-slate-400 font-medium text-center">No Stamp Uploaded</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Upload Stamp</span>
+                            <input type="file" id="company-stamp-upload" accept="image/png,image/jpeg,image/webp" onchange="handleStampUpload(event)" class="hidden" />
+                        </label>
+                        <button type="button" id="clear-stamp-btn" onclick="clearCompanyStamp()"
+                                class="hidden px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-slate-300 text-xs font-bold active:scale-95 transition" title="Remove Stamp">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Authorized Signature Box -->
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800">Authorized Signature</span>
+                        <span id="signature-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not Set</span>
+                    </div>
+                    <div id="company-signature-preview-box" class="h-24 w-full rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden p-2">
+                        <span class="text-[11px] text-slate-400 font-medium text-center">No Signature Uploaded</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                            <span>Upload Signature</span>
+                            <input type="file" id="company-signature-upload" accept="image/png,image/jpeg,image/webp" onchange="handleSignatureUpload(event)" class="hidden" />
+                        </label>
+                        <button type="button" id="clear-signature-btn" onclick="clearCompanySignature()"
+                                class="hidden px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-slate-300 text-xs font-bold active:scale-95 transition" title="Remove Signature">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Identity & Contact Details Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600"></i>
+                Company Details (PDF Header)
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Company Name</label>
+                    <input type="text" id="comp-name"
+                           class="w-full text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">GSTIN</label>
+                    <input type="text" id="comp-gstin"
+                           class="w-full text-xs sm:text-sm font-semibold text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Address</label>
+                    <input type="text" id="comp-address"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Email ID</label>
+                    <input type="email" id="comp-email"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Phone Numbers</label>
+                    <input type="text" id="comp-phone"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Default Quotation Validity Note</label>
+                    <input type="text" id="comp-validity"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Bank Details Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5 text-blue-600"></i>
+                Bank Details (PDF Footer)
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bank Name</label>
+                    <input type="text" id="comp-bank-name"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Account Holder Name</label>
+                    <input type="text" id="comp-acc-holder"
+                           class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Account Number</label>
+                    <input type="text" id="comp-acc-no"
+                           class="w-full text-xs sm:text-sm font-semibold text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">IFSC Code</label>
+                    <input type="text" id="comp-ifsc"
+                           class="w-full text-xs sm:text-sm font-semibold text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Terms & Conditions Editor Card -->
+        <section class="vt-card p-4 sm:p-5 space-y-3.5">
+            <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-blue-600"></i>
+                    Terms & Conditions (One per line)
+                </h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">Each line will automatically be numbered (1, 2, 3...) on the PDF.</p>
+            </div>
+
+            <textarea id="comp-terms" rows="5"
+                      class="w-full text-xs sm:text-sm text-slate-900 rounded-xl border border-slate-300 px-3 py-2.5 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+
+            <button type="button" onclick="saveCompanyProfile()"
+                    class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Save Company Details</span>
+            </button>
+        </section>
+    </main>
+
+    <!-- Fixed Bottom Dock: Quote Action Bar + 4-Tab Mobile Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-8px_24px_-6px_rgba(15,23,42,0.08)]">
+        <div class="max-w-3xl mx-auto">
+            <!-- Quote Tab Sticky Action & Summary Strip -->
+            <div id="quote-bottom-bar" class="px-3.5 pt-2.5 pb-2 space-y-2 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
+                <!-- Compact Live Totals & Secret Profit Strip -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600">
+                        <span>Sub: <strong id="sticky-subtotal" class="text-slate-900">₹0.00</strong></span>
+                        <span class="text-slate-300">•</span>
+                        <span id="sticky-gst-wrap">GST: <strong id="sticky-gst" class="text-slate-900">₹0.00</strong></span>
+                        <span class="text-slate-300">•</span>
+                        <span class="bg-blue-50 text-blue-900 px-2 py-0.5 rounded-md font-bold">Total: <strong id="sticky-grandtotal" class="text-blue-700 font-extrabold">₹0.00</strong></span>
+                    </div>
+                    <div id="bottom-secret-profit-bar" class="flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                        <span id="bottom-secret-profit-value">+₹0.00 (0%)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="saveCurrentQuotation()"
+                            class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] transition text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-slate-900/15">
+                        <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Save Quotation</span>
+                    </button>
+                    <button onclick="openPdfPreviewModal()"
+                            class="py-3 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] transition text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/25">
+                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                        <span>Preview & PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom 5-Tab Navigation Bar (Quote | Items | Clients | Saved | Company) -->
+            <nav class="px-1.5 py-1.5 grid grid-cols-5 gap-1 bg-white">
+                <button id="tab-btn-quote" onclick="switchTab('quote')"
+                        class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 text-blue-700 bg-blue-50/90 border border-blue-200/70 transition">
+                    <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                    <span>Quote</span>
+                </button>
+                <button id="tab-btn-items" onclick="switchTab('items')"
+                        class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+                    <div class="relative flex items-center gap-1">
+                        <i data-lucide="package" class="w-4 h-4 shrink-0"></i>
+                        <span>Items</span>
+                        <span id="purchase-count-badge" class="text-[9px] bg-slate-100 text-slate-700 font-extrabold px-1 py-0.2 rounded-full border border-slate-200">0</span>
+                    </div>
+                </button>
+                <button id="tab-btn-clients" onclick="switchTab('clients')"
+                        class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+                    <div class="relative flex items-center gap-1">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span>Clients</span>
+                        <span id="clients-count-badge" class="text-[9px] bg-slate-100 text-slate-700 font-extrabold px-1 py-0.2 rounded-full border border-slate-200">0</span>
+                    </div>
+                </button>
+                <button id="tab-btn-saved" onclick="switchTab('saved')"
+                        class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+                    <div class="relative flex items-center gap-1">
+                        <i data-lucide="folder-check" class="w-4 h-4 shrink-0"></i>
+                        <span>Saved</span>
+                        <span id="saved-count-badge" class="text-[9px] bg-slate-100 text-slate-700 font-extrabold px-1 py-0.2 rounded-full border border-slate-200">0</span>
+                    </div>
+                </button>
+                <button id="tab-btn-company" onclick="switchTab('company')"
+                        class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+                    <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+                    <span>Company</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- OFFSCREEN UNSCALED A4 STAGE FOR DIRECT HTML2PDF EXPORT    -->
+<!-- ========================================================= -->
+<div id="offscreen-pdf-stage" aria-hidden="true" style="position: fixed; left: -10000px; top: 0; width: 794px; z-index: -1; pointer-events: none;"></div>
+
+<!-- ========================================================= -->
+<!-- USER PROFILE SELECTOR MODAL (ROSHAN / BHAIYA)             -->
+<!-- ========================================================= -->
+<div id="user-select-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden p-5 space-y-4">
+        <div class="text-center space-y-1">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-2">
+                <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Who is using this phone?</h3>
+            <p class="text-xs text-slate-500">Select your profile so your name appears on quotations & comments you create.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="selectActiveUser('Roshan')"
+                    class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-600 hover:bg-indigo-50/60 transition flex flex-col items-center gap-2 group">
+                <div class="w-11 h-11 rounded-full bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs">
+                    R
+                </div>
+                <span class="font-extrabold text-sm text-slate-900 group-hover:text-indigo-700">Roshan</span>
+            </button>
+
+            <button type="button" onclick="selectActiveUser('Kishan')"
+                    class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 transition flex flex-col items-center gap-2 group">
+                <div class="w-11 h-11 rounded-full bg-emerald-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs">
+                    K
+                </div>
+                <span class="font-extrabold text-sm text-slate-900 group-hover:text-emerald-700">Kishan</span>
+            </button>
+        </div>
+
+        <div class="pt-1 border-t border-slate-100">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Or Custom Name</label>
+            <div class="flex gap-2">
+                <input type="text" id="custom-user-name-input" placeholder="Enter name..."
+                       class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" onclick="selectCustomUser()"
+                        class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- GOOGLE SHEETS & DRIVE LIVE SYNC MODAL                     -->
+<!-- ========================================================= -->
+<div id="gdrive-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="cloud" class="w-5 h-5 text-emerald-400"></i>
+                <div>
+                    <h3 class="font-bold text-sm">Google Sheets & Drive Sync</h3>
+                    <p class="text-[11px] text-slate-400">Multi-Phone Live Sync (Roshan & Kishan)</p>
+                </div>
+            </div>
+            <button onclick="closeGoogleDriveModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div class="p-4 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Cloud Sync Status</span>
+                    <span id="gdrive-modal-status" class="font-extrabold text-slate-800">Not Connected Yet</span>
+                    <span id="gdrive-last-sync" class="text-[11px] text-slate-500 block mt-0.5">Never synced</span>
+                </div>
+                <span id="gdrive-badge-pill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700">
+            Offline
+          </span>
+            </div>
+
+            <!-- Primary Google Apps Script Web App URL Connection -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                <div class="font-bold text-emerald-950 text-xs flex items-center gap-1.5">
+                    <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Google Sheet Web App URL (Live Sync)</span>
+                </div>
+                <p class="text-[11px] text-emerald-900 leading-relaxed">
+                    Paste your deployed Google Apps Script Web App URL once on both Roshan's and Kishan's phones. All quotations, comments, items & PDFs will sync automatically!
+                </p>
+                <div>
+                    <input type="url" id="gsheet-webapp-url-input" placeholder="https://script.google.com/macros/s/..../exec"
+                           onchange="saveGoogleSheetWebAppUrl(this.value)"
+                           class="w-full text-xs bg-white rounded-xl border border-emerald-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="pullFromGoogleSheets(true)"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs active:scale-95 transition">
+                        <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                        <span>Pull / Refresh</span>
+                    </button>
+                    <button onclick="pushAllLocalToGoogleSheets()"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xs active:scale-95 transition">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Push Local Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manual JSON Backup / Restore -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <i data-lucide="file-json" class="w-4 h-4 text-sky-600"></i>
+                    <span>Manual File Backup & Restore</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shareOrDownloadDriveBackup()"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold active:scale-95 transition">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Export Backup</span>
+                    </button>
+                    <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold cursor-pointer active:scale-95 transition">
+                        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-blue-600"></i>
+                        <span>Restore File</span>
+                        <input type="file" id="gdrive-restore-file" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden" />
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- FULL-SCREEN A4 PDF PREVIEW & DOWNLOAD MODAL               -->
+<!-- ========================================================= -->
+<div id="pdf-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/90 flex flex-col">
+    <!-- Modal Top Toolbar -->
+    <div id="pdf-modal-header" class="bg-slate-900 text-white px-3.5 py-3 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
+        <button onclick="closePdfPreviewModal()"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Back</span>
+        </button>
+
+        <span class="text-xs font-bold text-slate-300 hidden sm:inline">Client PDF Preview (Clean — No Margins)</span>
+
+        <div class="flex items-center gap-2">
+            <button onclick="printSavePdfFallback()" title="Print / Save via Browser"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Print</span>
+            </button>
+            <button id="direct-download-pdf-btn" onclick="downloadDirectA4Pdf()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Download PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Responsive Scaled A4 Container -->
+    <div id="pdf-scroll-container" class="flex-1 overflow-auto p-3 sm:p-6 flex justify-center items-start">
+        <div id="pdf-scale-wrapper" class="origin-top transition-transform">
+            <div id="pdf-sheet" class="a4-sheet shadow-2xl border border-slate-300">
+                <!-- Exact VAISHNO TECH A4 Quotation HTML Injected Here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- APPLICATION JAVASCRIPT                                    -->
+<!-- ========================================================= -->
+<script>
+    const STORAGE_KEYS = {
+      PURCHASE_ITEMS: "vaishno_tech_purchase_items_v1",
+      SAVED_QUOTES: "vaishno_tech_saved_quotations_v1",
+      SAVED_CLIENTS: "vaishno_tech_saved_clients_v1",
+      COMPANY_PROFILE: "vt_company_profile_v1",
+      GSHEET_WEBAPP_URL: "vaishno_tech_gsheet_webapp_url_v1",
+      ACTIVE_USER: "vaishno_tech_active_user_v1",
+      GDRIVE_LAST_SYNC: "vaishno_tech_gdrive_last_sync_v1"
+    };
+
+    const GDRIVE_BACKUP_FILENAME = "VAISHNO_TECH_Drive_Backup.json";
+
+    // Default VAISHNO TECH Company Profile
+    const DEFAULT_COMPANY_PROFILE = {
+      logoDataUrl: "",
+      stampDataUrl: "",
+      signatureDataUrl: "",
+      name: "VAISHNO TECH",
+      gstin: "19BXJPM2888P1ZC",
+      address: "62E/41A Raja Subodh Chandra Mullick Road GD floor, Kolkata -700 092",
+      email: "vaishnotec@gmail.com",
+      phone: "9681281691/8240215306",
+      validityNote: "Quotation valid 7 days only",
+      bankName: "Bank of Baroda",
+      accHolder: "Vaishno Tech",
+      accNo: "53350200000394",
+      ifsc: "BARBOJORABA",
+      terms: [
+        "95% advance payment and 5% on completion",
+        "Work will start against confirmed Work Order in writing.",
+        "1 Year manufacturer warranty.",
+        "Physical damage and burn due to high voltage, not covered under warranty."
+      ]
+    };
+
+    const appState = {
+      activeTab: "quote",
+      activeUser: "",
+      currentQuoteCreator: "",
+      currentComments: [],
+      gsheetWebAppUrl: "https://script.google.com/macros/s/AKfycbySBBLsitEgWca2eNLrx2SDszsQwFAU1xcSf8OWwbuGvieKuDc4y3Gs94wFhEVqIFI/exec",
+      showProfits: true,
+      editingQuoteNumber: null,
+      serviceWithGst: false,
+      companyProfile: JSON.parse(JSON.stringify(DEFAULT_COMPANY_PROFILE)),
+      purchaseItems: [],
+      savedQuotations: [],
+      savedClients: [],
+      rows: [
+        { id: "row_" + Date.now() + "_1", description: "", qty: 1, rate: "", customPurchaseRate: null }
+      ]
+    };
+
+    // =========================================================
+    // UTILITIES & FORMATTING
+    // =========================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num) || 0;
+      return "₹" + val.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function getTodayDDMMYYYY() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const textEl = document.getElementById("toast-message");
+      textEl.textContent = msg;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 2400);
+    }
+
+    // =========================================================
+    // LOCALSTORAGE PERSISTENCE & COMPANY PROFILE
+    // =========================================================
+    function loadPersistedData() {
+      try {
+        const rawCompany = localStorage.getItem(STORAGE_KEYS.COMPANY_PROFILE);
+        if (rawCompany) {
+          const parsedCompany = JSON.parse(rawCompany);
+          appState.companyProfile = Object.assign(
+            {},
+            JSON.parse(JSON.stringify(DEFAULT_COMPANY_PROFILE)),
+            parsedCompany
+          );
+        }
+      } catch (e) {
+        appState.companyProfile = JSON.parse(JSON.stringify(DEFAULT_COMPANY_PROFILE));
+      }
+
+      try {
+        const rawItems = localStorage.getItem(STORAGE_KEYS.PURCHASE_ITEMS);
+        appState.purchaseItems = rawItems ? JSON.parse(rawItems) : [];
+      } catch (e) {
+        appState.purchaseItems = [];
+      }
+
+      try {
+        const rawQuotes = localStorage.getItem(STORAGE_KEYS.SAVED_QUOTES);
+        appState.savedQuotations = rawQuotes ? JSON.parse(rawQuotes) : [];
+      } catch (e) {
+        appState.savedQuotations = [];
+      }
+
+      try {
+        const rawClients = localStorage.getItem(STORAGE_KEYS.SAVED_CLIENTS);
+        appState.savedClients = rawClients ? JSON.parse(rawClients) : [];
+      } catch (e) {
+        appState.savedClients = [];
+      }
+      rebuildSavedClientsFromQuotations(false);
+
+      try {
+        appState.activeUser = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || "";
+        const defaultUrl = "https://script.google.com/macros/s/AKfycbySBBLsitEgWca2eNLrx2SDszsQwFAU1xcSf8OWwbuGvieKuDc4y3Gs94wFhEVqIFI/exec";
+        let savedUrl = localStorage.getItem(STORAGE_KEYS.GSHEET_WEBAPP_URL);
+        if (!savedUrl || savedUrl.includes("AKfycbzFvre24_kisPNTQfcv")) {
+          savedUrl = defaultUrl;
+          localStorage.setItem(STORAGE_KEYS.GSHEET_WEBAPP_URL, defaultUrl);
+        }
+        appState.gsheetWebAppUrl = savedUrl;
+        const urlInput = document.getElementById("gsheet-webapp-url-input");
+        if (urlInput) urlInput.value = appState.gsheetWebAppUrl;
+
+        const lastSync = localStorage.getItem(STORAGE_KEYS.GDRIVE_LAST_SYNC);
+        if (lastSync) {
+          const lastSyncEl = document.getElementById("gdrive-last-sync");
+          if (lastSyncEl) lastSyncEl.textContent = "Last synced: " + lastSync;
+        }
+      } catch (e) {}
+    }
+
+    function persistCompanyProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.COMPANY_PROFILE, JSON.stringify(appState.companyProfile));
+      } catch (e) {
+        console.error("Failed saving company profile:", e);
+      }
+      triggerBackgroundGoogleDriveSync();
+    }
+
+    function getDefaultVtSvgHtml(sizePx) {
+      return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+        <polyline points="7.5 9.5 12 16.5 16.5 9.5"></polyline>
+      </svg>`;
+    }
+
+    function applyCompanyProfileToUI(updateQuoteValidity = false) {
+      const cp = appState.companyProfile;
+      const headerNameEl = document.getElementById("header-company-name");
+      if (headerNameEl) headerNameEl.textContent = cp.name || DEFAULT_COMPANY_PROFILE.name;
+
+      const headerLogoEl = document.getElementById("header-logo-container");
+      if (headerLogoEl) {
+        if (cp.logoDataUrl) {
+          headerLogoEl.className = "w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-inner border border-slate-600 overflow-hidden group-hover:ring-2 group-hover:ring-blue-400 transition";
+          headerLogoEl.innerHTML = `<img src="${cp.logoDataUrl}" alt="Logo" class="w-full h-full object-contain p-0.5" />`;
+        } else {
+          headerLogoEl.className = "w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30 overflow-hidden group-hover:ring-2 group-hover:ring-blue-400 transition";
+          headerLogoEl.innerHTML = getDefaultVtSvgHtml(20);
+        }
+      }
+
+      const previewBox = document.getElementById("company-logo-preview-box");
+      if (previewBox) {
+        if (cp.logoDataUrl) {
+          previewBox.className = "w-16 h-16 rounded-2xl bg-white border-2 border-slate-300 flex items-center justify-center shrink-0 overflow-hidden shadow-xs";
+          previewBox.innerHTML = `<img src="${cp.logoDataUrl}" alt="Company Logo Preview" class="w-full h-full object-contain p-1" />`;
+        } else {
+          previewBox.className = "w-16 h-16 rounded-2xl bg-blue-600 border-2 border-slate-300 flex items-center justify-center shrink-0 overflow-hidden shadow-xs";
+          previewBox.innerHTML = getDefaultVtSvgHtml(32);
+        }
+      }
+
+      // Stamp Preview & Status
+      const stampPreview = document.getElementById("company-stamp-preview-box");
+      const stampBadge = document.getElementById("stamp-status-badge");
+      const clearStampBtn = document.getElementById("clear-stamp-btn");
+      if (stampPreview && stampBadge && clearStampBtn) {
+        if (cp.stampDataUrl) {
+          stampPreview.innerHTML = `<img src="${cp.stampDataUrl}" alt="Authorized Stamp" class="max-h-full max-w-full object-contain" />`;
+          stampBadge.textContent = "Uploaded";
+          stampBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+          clearStampBtn.classList.remove("hidden");
+        } else {
+          stampPreview.innerHTML = `<span class="text-[11px] text-slate-400 font-medium text-center">No Stamp Uploaded</span>`;
+          stampBadge.textContent = "Not Set";
+          stampBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600";
+          clearStampBtn.classList.add("hidden");
+        }
+      }
+
+      // Signature Preview & Status
+      const sigPreview = document.getElementById("company-signature-preview-box");
+      const sigBadge = document.getElementById("signature-status-badge");
+      const clearSigBtn = document.getElementById("clear-signature-btn");
+      if (sigPreview && sigBadge && clearSigBtn) {
+        if (cp.signatureDataUrl) {
+          sigPreview.innerHTML = `<img src="${cp.signatureDataUrl}" alt="Authorized Signature" class="max-h-full max-w-full object-contain" />`;
+          sigBadge.textContent = "Uploaded";
+          sigBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+          clearSigBtn.classList.remove("hidden");
+        } else {
+          sigPreview.innerHTML = `<span class="text-[11px] text-slate-400 font-medium text-center">No Signature Uploaded</span>`;
+          sigBadge.textContent = "Not Set";
+          sigBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600";
+          clearSigBtn.classList.add("hidden");
+        }
+      }
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || "";
+      };
+
+      setVal("comp-name", cp.name);
+      setVal("comp-gstin", cp.gstin);
+      setVal("comp-address", cp.address);
+      setVal("comp-email", cp.email);
+      setVal("comp-phone", cp.phone);
+      setVal("comp-validity", cp.validityNote);
+      setVal("comp-bank-name", cp.bankName);
+      setVal("comp-acc-holder", cp.accHolder);
+      setVal("comp-acc-no", cp.accNo);
+      setVal("comp-ifsc", cp.ifsc);
+      setVal("comp-terms", Array.isArray(cp.terms) ? cp.terms.join("\n") : "");
+
+      if (updateQuoteValidity && !appState.editingQuoteNumber) {
+        const qValInput = document.getElementById("q-validity");
+        if (qValInput) qValInput.value = cp.validityNote || DEFAULT_COMPANY_PROFILE.validityNote;
+      }
+    }
+
+    function compressImageFileToDataUrl(file, maxDim, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          let targetW = img.width;
+          let targetH = img.height;
+          if (targetW > maxDim || targetH > maxDim) {
+            if (targetW >= targetH) {
+              targetH = Math.round((targetH * maxDim) / targetW);
+              targetW = maxDim;
+            } else {
+              targetW = Math.round((targetW * maxDim) / targetH);
+              targetH = maxDim;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          // Try PNG first; if larger than 38,000 chars, export crisp WebP/JPEG so it fits permanently in Google Sheets & LocalStorage
+          let dataUrl = canvas.toDataURL("image/png");
+          if (dataUrl.length > 38000) {
+            dataUrl = canvas.toDataURL("image/webp", 0.85);
+          }
+          if (dataUrl.length > 38000) {
+            // Fill white background for JPEG fallback
+            const jpgCanvas = document.createElement("canvas");
+            jpgCanvas.width = targetW;
+            jpgCanvas.height = targetH;
+            const jCtx = jpgCanvas.getContext("2d");
+            jCtx.fillStyle = "#ffffff";
+            jCtx.fillRect(0, 0, targetW, targetH);
+            jCtx.drawImage(img, 0, 0, targetW, targetH);
+            dataUrl = jpgCanvas.toDataURL("image/jpeg", 0.82);
+          }
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncCompanyBrandingToCloud(toastText) {
+      persistCompanyProfile();
+      applyCompanyProfileToUI(false);
+      syncActionToGoogleSheets({
+        action: "SAVE_COMPANY_PROFILE",
+        companyProfile: appState.companyProfile
+      });
+      showToast(toastText);
+    }
+
+    function handleCompanyLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      compressImageFileToDataUrl(file, 220, (compressedDataUrl) => {
+        appState.companyProfile.logoDataUrl = compressedDataUrl;
+        syncCompanyBrandingToCloud("Logo permanently saved & synced!");
+      });
+      event.target.value = "";
+    }
+
+    function resetCompanyLogo() {
+      appState.companyProfile.logoDataUrl = "";
+      syncCompanyBrandingToCloud("Reset to default VT logo");
+    }
+
+    function handleStampUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      compressImageFileToDataUrl(file, 260, (compressedDataUrl) => {
+        appState.companyProfile.stampDataUrl = compressedDataUrl;
+        syncCompanyBrandingToCloud("Stamp permanently saved & synced!");
+      });
+      event.target.value = "";
+    }
+
+    function clearCompanyStamp() {
+      appState.companyProfile.stampDataUrl = "";
+      syncCompanyBrandingToCloud("Stamp removed");
+    }
+
+    function handleSignatureUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      compressImageFileToDataUrl(file, 280, (compressedDataUrl) => {
+        appState.companyProfile.signatureDataUrl = compressedDataUrl;
+        syncCompanyBrandingToCloud("Signature permanently saved & synced!");
+      });
+      event.target.value = "";
+    }
+
+    function clearCompanySignature() {
+      appState.companyProfile.signatureDataUrl = "";
+      syncCompanyBrandingToCloud("Signature removed");
+    }
+
+    function saveCompanyProfile() {
+      const getVal = (id) => (document.getElementById(id).value || "").trim();
+
+      const name = getVal("comp-name") || DEFAULT_COMPANY_PROFILE.name;
+      const gstin = getVal("comp-gstin");
+      const address = getVal("comp-address");
+      const email = getVal("comp-email");
+      const phone = getVal("comp-phone");
+      const validityNote = getVal("comp-validity") || DEFAULT_COMPANY_PROFILE.validityNote;
+      const bankName = getVal("comp-bank-name");
+      const accHolder = getVal("comp-acc-holder");
+      const accNo = getVal("comp-acc-no");
+      const ifsc = getVal("comp-ifsc");
+
+      const rawTerms = document.getElementById("comp-terms").value || "";
+      const terms = rawTerms
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      appState.companyProfile = {
+        ...appState.companyProfile,
+        name,
+        gstin,
+        address,
+        email,
+        phone,
+        validityNote,
+        bankName,
+        accHolder,
+        accNo,
+        ifsc,
+        terms
+      };
+
+      persistCompanyProfile();
+      applyCompanyProfileToUI(true);
+      syncActionToGoogleSheets({
+        action: "SAVE_COMPANY_PROFILE",
+        companyProfile: appState.companyProfile
+      });
+      showToast("Company details saved & synced");
+    }
+
+    function persistPurchaseItems() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PURCHASE_ITEMS, JSON.stringify(appState.purchaseItems));
+      } catch (e) {
+        console.error("Failed saving purchase items:", e);
+      }
+      triggerBackgroundGoogleDriveSync();
+    }
+
+    function persistSavedQuotations() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED_QUOTES, JSON.stringify(appState.savedQuotations));
+      } catch (e) {
+        console.error("Failed saving quotations:", e);
+      }
+      triggerBackgroundGoogleDriveSync();
+    }
+
+    function persistSavedClients() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED_CLIENTS, JSON.stringify(appState.savedClients));
+      } catch (e) {
+        console.error("Failed saving clients:", e);
+      }
+    }
+
+    function getClientUniqueKey(c) {
+      const name = (c.customerName || "").trim().toLowerCase();
+      const comp = (c.customerCompany || "").trim().toLowerCase();
+      const phone = (c.customerPhoneGst || "").trim().toLowerCase();
+      if (!name && !comp) return "";
+      return `${name}|${comp}|${phone}`;
+    }
+
+    function autoSaveQuoteClientOnBlur() {
+      const cust = getCustomerFormFields();
+      if (!cust.customerName && !cust.customerCompany) return;
+      clearTimeout(window._autoSaveClientTimer);
+      window._autoSaveClientTimer = setTimeout(() => {
+        upsertSavedClient(cust, true, true);
+      }, 600);
+    }
+
+    function upsertSavedClient(custObj, shouldPersist = true, syncToCloud = false) {
+      const name = (custObj.customerName || "").trim();
+      const comp = (custObj.customerCompany || "").trim();
+      const phoneGst = (custObj.customerPhoneGst || "").trim();
+      const address = (custObj.customerAddress || "").trim();
+      if (!name && !comp) return null;
+
+      const idx = appState.savedClients.findIndex((existing) => {
+        const eName = (existing.customerName || "").trim().toLowerCase();
+        const eComp = (existing.customerCompany || "").trim().toLowerCase();
+        const ePhone = (existing.customerPhoneGst || "").trim().toLowerCase();
+        if (phoneGst && ePhone && phoneGst.toLowerCase() === ePhone && (name.toLowerCase() === eName || comp.toLowerCase() === eComp)) {
+          return true;
+        }
+        return name.toLowerCase() === eName && comp.toLowerCase() === eComp;
+      });
+
+      const record = {
+        id: idx !== -1 ? appState.savedClients[idx].id : (custObj.id || ("cli_" + Date.now() + "_" + Math.floor(Math.random() * 1000))),
+        customerName: name,
+        customerCompany: comp,
+        customerPhoneGst: phoneGst,
+        customerAddress: address,
+        savedBy: custObj.savedBy || appState.activeUser || "Roshan",
+        updatedAt: new Date().toISOString()
+      };
+
+      if (idx !== -1) {
+        appState.savedClients[idx] = record;
+      } else {
+        appState.savedClients.unshift(record);
+      }
+
+      if (shouldPersist) {
+        persistSavedClients();
+        renderSavedClientsDropdown();
+      }
+
+      if (syncToCloud) {
+        syncActionToGoogleSheets({
+          action: "SAVE_CLIENT",
+          client: record
+        });
+      }
+      return record;
+    }
+
+    function updateDeleteClientButtonVisibility() {
+      // No-op kept for backward compatibility
+    }
+
+    function updateClientsCounts() {
+      const badge = document.getElementById("clients-count-badge");
+      const total = document.getElementById("clients-list-total");
+      const countPill = document.getElementById("saved-clients-count-pill");
+      const len = Array.isArray(appState.savedClients) ? appState.savedClients.length : 0;
+      if (badge) badge.textContent = len;
+      if (total) total.textContent = len;
+      if (countPill) countPill.textContent = `${len} Saved Client${len === 1 ? "" : "s"}`;
+    }
+
+    function saveMasterClientForm() {
+      const editId = (document.getElementById("edit-client-id").value || "").trim();
+      const customerName = (document.getElementById("master-client-name").value || "").trim();
+      const customerCompany = (document.getElementById("master-client-company").value || "").trim();
+      const customerPhoneGst = (document.getElementById("master-client-phone").value || "").trim();
+      const customerAddress = (document.getElementById("master-client-address").value || "").trim();
+
+      if (!customerName && !customerCompany) {
+        showToast("Please enter Customer Name or Company Name");
+        document.getElementById("master-client-name").focus();
+        return;
+      }
+
+      if (editId) {
+        const idx = appState.savedClients.findIndex((c) => c.id === editId);
+        if (idx !== -1) {
+          const updatedRecord = {
+            ...appState.savedClients[idx],
+            customerName,
+            customerCompany,
+            customerPhoneGst,
+            customerAddress,
+            savedBy: appState.activeUser || appState.savedClients[idx].savedBy || "Roshan",
+            updatedAt: new Date().toISOString()
+          };
+          appState.savedClients[idx] = updatedRecord;
+          persistSavedClients();
+          renderSavedClientsDropdown();
+          renderMasterClientsList();
+          syncActionToGoogleSheets({
+            action: "SAVE_CLIENT",
+            client: updatedRecord
+          });
+          showToast("Client updated & synced");
+        }
+      } else {
+        upsertSavedClient({
+          customerName,
+          customerCompany,
+          customerPhoneGst,
+          customerAddress,
+          savedBy: appState.activeUser || "Roshan"
+        }, true, true);
+        renderMasterClientsList();
+        showToast("Client saved & synced");
+      }
+
+      cancelEditMasterClient();
+    }
+
+    function editMasterClient(clientId) {
+      const c = appState.savedClients.find((item) => item.id === clientId);
+      if (!c) return;
+      document.getElementById("edit-client-id").value = c.id;
+      document.getElementById("master-client-name").value = c.customerName || "";
+      document.getElementById("master-client-company").value = c.customerCompany || "";
+      document.getElementById("master-client-phone").value = c.customerPhoneGst || "";
+      document.getElementById("master-client-address").value = c.customerAddress || "";
+      document.getElementById("client-form-title").textContent = "Edit Client Details";
+      document.getElementById("client-save-btn-text").textContent = "Update Client";
+      document.getElementById("client-cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("master-client-name").focus();
+    }
+
+    function cancelEditMasterClient() {
+      document.getElementById("edit-client-id").value = "";
+      document.getElementById("master-client-name").value = "";
+      document.getElementById("master-client-company").value = "";
+      document.getElementById("master-client-phone").value = "";
+      document.getElementById("master-client-address").value = "";
+      document.getElementById("client-form-title").textContent = "Edit / Add Client Details";
+      document.getElementById("client-save-btn-text").textContent = "Save Client";
+      document.getElementById("client-cancel-edit-btn").classList.add("hidden");
+    }
+
+    function deleteMasterClientById(clientId) {
+      const found = appState.savedClients.find((c) => c.id === clientId);
+      if (!found) return;
+
+      appState.savedClients = appState.savedClients.filter((c) => c.id !== clientId);
+      persistSavedClients();
+      renderSavedClientsDropdown();
+      renderMasterClientsList();
+
+      const sel = document.getElementById("saved-client-selector");
+      if (sel && sel.value === clientId) {
+        sel.value = "";
+      }
+
+      syncActionToGoogleSheets({
+        action: "DELETE_CLIENT",
+        clientId: found.id,
+        customerName: found.customerName,
+        customerCompany: found.customerCompany
+      });
+
+      showToast(`Deleted client: ${found.customerCompany || found.customerName}`);
+    }
+
+    function useClientInQuote(clientId) {
+      const sel = document.getElementById("saved-client-selector");
+      if (sel) sel.value = clientId;
+      handleSavedClientSelect(clientId);
+      switchTab("quote");
+    }
+
+    function renderMasterClientsList() {
+      updateClientsCounts();
+      const container = document.getElementById("master-clients-list");
+      if (!container) return;
+      const query = (document.getElementById("clients-search-input")?.value || "").trim().toLowerCase();
+
+      const filtered = appState.savedClients.filter((c) => {
+        const hay = `${c.customerName || ""} ${c.customerCompany || ""} ${c.customerPhoneGst || ""} ${c.customerAddress || ""}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400">
+            ${appState.savedClients.length === 0
+              ? "No saved clients yet. When you create a quotation, the client will automatically appear here."
+              : "No matching clients found."}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((c) => {
+          const title = c.customerCompany || c.customerName || "Unnamed Client";
+          const subName = c.customerCompany && c.customerName ? c.customerName : "";
+          return `
+            <div class="py-3 flex items-center justify-between gap-2.5">
+              <div class="min-w-0 space-y-0.5 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(title)}</span>
+                  ${c.savedBy ? `<span class="text-[10px] font-bold px-2 py-0.2 rounded-full bg-slate-100 text-slate-600 border border-slate-200">By: ${escapeHtml(c.savedBy)}</span>` : ""}
+                </div>
+                ${subName ? `<div class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(subName)}</div>` : ""}
+                ${c.customerPhoneGst ? `<div class="text-[11px] font-semibold text-blue-700 truncate">${escapeHtml(c.customerPhoneGst)}</div>` : ""}
+                ${c.customerAddress ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(c.customerAddress)}</div>` : ""}
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="useClientInQuote('${escapeHtml(c.id)}')" title="Use in Quotation"
+                  class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">
+                  Quote
+                </button>
+                <button type="button" onclick="editMasterClient('${escapeHtml(c.id)}')" title="Edit Client"
+                  class="p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="deleteMasterClientById('${escapeHtml(c.id)}')" title="Delete Client"
+                  class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    function rebuildSavedClientsFromQuotations(shouldPersist = true) {
+      if (!Array.isArray(appState.savedClients)) {
+        appState.savedClients = [];
+      }
+      // Only seed from quotations if savedClients is completely empty (so deleted clients don't reappear!)
+      if (appState.savedClients.length === 0 && appState.savedQuotations.length > 0) {
+        const chronological = [...appState.savedQuotations].reverse();
+        chronological.forEach((q) => {
+          upsertSavedClient({
+            customerName: q.customerName || "",
+            customerCompany: q.customerCompany || "",
+            customerPhoneGst: q.customerPhoneGst || "",
+            customerAddress: q.customerAddress || "",
+            savedBy: q.createdBy || "Roshan"
+          }, false, false);
+        });
+        if (shouldPersist) {
+          persistSavedClients();
+        }
+      }
+      renderSavedClientsDropdown();
+    }
+
+    function renderSavedClientsDropdown() {
+      updateClientsCounts();
+      const selectEl = document.getElementById("saved-client-selector");
+      if (!selectEl) return;
+
+      const currentVal = selectEl.value;
+      const optionsHtml = [
+        `<option value="">-- New Client (Fill details below) --</option>`
+      ];
+
+      appState.savedClients.forEach((c) => {
+        const primary = c.customerCompany && c.customerName
+          ? `${c.customerCompany} (${c.customerName})`
+          : (c.customerCompany || c.customerName || "Unnamed Client");
+        const extra = c.customerPhoneGst ? ` — ${c.customerPhoneGst}` : (c.customerAddress ? ` — ${c.customerAddress}` : "");
+        optionsHtml.push(
+          `<option value="${escapeHtml(c.id)}">${escapeHtml(primary + extra)}</option>`
+        );
+      });
+
+      selectEl.innerHTML = optionsHtml.join("");
+      if (currentVal && appState.savedClients.some((c) => c.id === currentVal)) {
+        selectEl.value = currentVal;
+      }
+      updateDeleteClientButtonVisibility();
+    }
+
+    function handleSavedClientSelect(clientId) {
+      updateDeleteClientButtonVisibility();
+      if (!clientId) {
+        document.getElementById("cust-name").value = "";
+        document.getElementById("cust-company").value = "";
+        document.getElementById("cust-phone-gst").value = "";
+        document.getElementById("cust-address").value = "";
+        return;
+      }
+      const found = appState.savedClients.find((c) => c.id === clientId);
+      if (!found) return;
+
+      document.getElementById("cust-name").value = found.customerName || "";
+      document.getElementById("cust-company").value = found.customerCompany || "";
+      document.getElementById("cust-phone-gst").value = found.customerPhoneGst || "";
+      document.getElementById("cust-address").value = found.customerAddress || "";
+      showToast(`Selected client: ${found.customerCompany || found.customerName}`);
+    }
+
+    function isQuotationNumberDuplicate(quoteNumber) {
+      const target = (quoteNumber || "").trim().toLowerCase();
+      if (!target) return false;
+      const editingTarget = (appState.editingQuoteNumber || "").trim().toLowerCase();
+      // If editing that exact same quotation number, it's an update to the same quote, not a new duplicate
+      if (editingTarget && editingTarget === target) {
+        return false;
+      }
+      return appState.savedQuotations.some(
+        (q) => (q.quoteNumber || "").trim().toLowerCase() === target
+      );
+    }
+
+    function getNextSequentialQuotationNumber() {
+      const year = new Date().getFullYear();
+      const prefix = `VT-${year}-`;
+      let maxNum = 0;
+
+      appState.savedQuotations.forEach((q) => {
+        if (q.quoteNumber && q.quoteNumber.startsWith(prefix)) {
+          const suffix = parseInt(q.quoteNumber.slice(prefix.length), 10);
+          if (!isNaN(suffix) && suffix > maxNum) {
+            maxNum = suffix;
+          }
+        }
+      });
+
+      return `${prefix}${String(maxNum + 1).padStart(3, "0")}`;
+    }
+
+    function syncHeaderQuoteBadge(val) {
+      document.getElementById("header-quote-badge").textContent = (val || "").trim() || "VT-2026-001";
+    }
+
+    // =========================================================
+    // NAVIGATION & PRIVACY EYE TOGGLE
+    // =========================================================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      ["quote", "items", "clients", "saved", "company"].forEach((t) => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove("hidden");
+          btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 text-blue-700 bg-blue-50/90 border border-blue-200/70 shadow-2xs transition";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 border border-transparent transition";
+        }
+      });
+
+      const bottomBar = document.getElementById("quote-bottom-bar");
+      const appShell = document.getElementById("app-shell");
+      if (tabName === "quote") {
+        bottomBar.classList.remove("hidden");
+        appShell.classList.remove("pb-24");
+        appShell.classList.add("pb-40");
+      } else {
+        bottomBar.classList.add("hidden");
+        appShell.classList.remove("pb-40");
+        appShell.classList.add("pb-24");
+      }
+
+      if (tabName === "items") renderPurchaseItemsList();
+      if (tabName === "clients") renderMasterClientsList();
+      if (tabName === "saved") renderSavedQuotationsList();
+      if (tabName === "company") applyCompanyProfileToUI(false);
+      lucide.createIcons();
+    }
+
+    function toggleProfitPrivacy() {
+      appState.showProfits = !appState.showProfits;
+      const icon = document.getElementById("privacy-eye-icon");
+      const text = document.getElementById("privacy-eye-text");
+      const bottomSecretBar = document.getElementById("bottom-secret-profit-bar");
+
+      if (appState.showProfits) {
+        icon.setAttribute("data-lucide", "eye");
+        icon.className = "w-4 h-4 text-emerald-400";
+        text.textContent = "Margin ON";
+        text.className = "hidden sm:inline text-emerald-400";
+        bottomSecretBar.classList.remove("hidden");
+      } else {
+        icon.setAttribute("data-lucide", "eye-off");
+        icon.className = "w-4 h-4 text-slate-400";
+        text.textContent = "Margin OFF";
+        text.className = "hidden sm:inline text-slate-400";
+        bottomSecretBar.classList.add("hidden");
+      }
+
+      refreshAllRowMarginStrips();
+      renderSavedQuotationsList();
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // SERVICE CHARGE GST TOGGLE (WITHOUT GST 0% / WITH GST 18%)
+    // =========================================================
+    function setServiceWithGst(withGst) {
+      appState.serviceWithGst = Boolean(withGst);
+      const offBtn = document.getElementById("service-gst-off-btn");
+      const onBtn = document.getElementById("service-gst-on-btn");
+
+      if (appState.serviceWithGst) {
+        onBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white shadow-xs transition";
+        offBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+      } else {
+        offBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-xs transition";
+        onBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+      }
+
+      recalculateQuotationTotals();
+    }
+
+    function handleGstRateChange() {
+      const gstPct = parseFloat(document.getElementById("q-gst-rate").value) || 0;
+      const onBtn = document.getElementById("service-gst-on-btn");
+      if (onBtn) {
+        onBtn.textContent = `With GST (${gstPct || 18}%)`;
+      }
+      recalculateQuotationTotals();
+    }
+
+    // =========================================================
+    // TAB 2: PURCHASE ITEMS MASTER (ONLY NAME + PURCHASE PRICE)
+    // =========================================================
+    function updatePurchaseCounts() {
+      document.getElementById("purchase-count-badge").textContent = appState.purchaseItems.length;
+      document.getElementById("purchase-list-total").textContent = appState.purchaseItems.length;
+    }
+
+    function savePurchaseItem() {
+      const nameInput = document.getElementById("purchase-item-name");
+      const priceInput = document.getElementById("purchase-item-price");
+      const editId = document.getElementById("edit-purchase-id").value;
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+
+      if (!name) {
+        showToast("Please enter Item Name");
+        nameInput.focus();
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast("Please enter valid Purchase Price");
+        priceInput.focus();
+        return;
+      }
+
+      if (editId) {
+        const idx = appState.purchaseItems.findIndex((i) => i.id === editId);
+        if (idx !== -1) {
+          appState.purchaseItems[idx].name = name;
+          appState.purchaseItems[idx].purchasePrice = price;
+        }
+        showToast("Purchase item updated");
+      } else {
+        const existingIdx = appState.purchaseItems.findIndex(
+          (i) => i.name.toLowerCase() === name.toLowerCase()
+        );
+        if (existingIdx !== -1) {
+          appState.purchaseItems[existingIdx].name = name;
+          appState.purchaseItems[existingIdx].purchasePrice = price;
+          showToast("Updated existing item purchase price");
+        } else {
+          appState.purchaseItems.unshift({
+            id: "item_" + Date.now(),
+            name,
+            purchasePrice: price
+          });
+          showToast("Purchase item saved");
+        }
+      }
+
+      persistPurchaseItems();
+      updatePurchaseCounts();
+      cancelEditPurchaseItem();
+      renderPurchaseItemsList();
+      refreshAllRowMarginStrips();
+      recalculateQuotationTotals();
+    }
+
+    function editPurchaseItem(id) {
+      const item = appState.purchaseItems.find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById("edit-purchase-id").value = item.id;
+      document.getElementById("purchase-item-name").value = item.name;
+      document.getElementById("purchase-item-price").value = item.purchasePrice;
+      document.getElementById("purchase-form-title").textContent = "Edit Purchase Item";
+      document.getElementById("purchase-save-btn-text").textContent = "Update Item";
+      document.getElementById("purchase-cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("purchase-item-name").focus();
+    }
+
+    function cancelEditPurchaseItem() {
+      document.getElementById("edit-purchase-id").value = "";
+      document.getElementById("purchase-item-name").value = "";
+      document.getElementById("purchase-item-price").value = "";
+      document.getElementById("purchase-form-title").textContent = "Add Purchase Item";
+      document.getElementById("purchase-save-btn-text").textContent = "Save Purchase Item";
+      document.getElementById("purchase-cancel-edit-btn").classList.add("hidden");
+    }
+
+    function deletePurchaseItem(id) {
+      appState.purchaseItems = appState.purchaseItems.filter((i) => i.id !== id);
+      persistPurchaseItems();
+      updatePurchaseCounts();
+      renderPurchaseItemsList();
+      refreshAllRowMarginStrips();
+      recalculateQuotationTotals();
+      showToast("Item deleted");
+    }
+
+    function renderPurchaseItemsList() {
+      const container = document.getElementById("purchase-items-list");
+      const query = (document.getElementById("purchase-search-input").value || "").trim().toLowerCase();
+
+      const filtered = appState.purchaseItems.filter((item) =>
+        item.name.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400">
+            ${appState.purchaseItems.length === 0
+              ? "No purchase items saved yet. Add your first item above."
+              : "No matching items found."}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] font-semibold text-emerald-700">Purchase Price: ${formatCurrency(item.purchasePrice)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="editPurchaseItem('${item.id}')"
+                class="p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deletePurchaseItem('${item.id}')"
+                class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    function findPurchasePriceForDescription(desc) {
+      const clean = (desc || "").trim().toLowerCase();
+      if (!clean) return null;
+      const exact = appState.purchaseItems.find((i) => i.name.trim().toLowerCase() === clean);
+      if (exact) return Number(exact.purchasePrice);
+      return null;
+    }
+
+    // =========================================================
+    // TAB 1: QUOTATION ROWS & PERSISTENT PER-ROW MARGIN STRIPS
+    // =========================================================
+    function addQuotationRow(prefill = null) {
+      const newRow = {
+        id: "row_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        description: prefill ? prefill.description : "",
+        qty: prefill ? prefill.qty : 1,
+        rate: prefill ? prefill.rate : "",
+        customPurchaseRate: prefill && prefill.customPurchaseRate !== undefined ? prefill.customPurchaseRate : null
+      };
+      appState.rows.push(newRow);
+      renderQuotationRows();
+      recalculateQuotationTotals();
+    }
+
+    function removeQuotationRow(rowId) {
+      if (appState.rows.length <= 1) {
+        appState.rows[0] = { id: appState.rows[0].id, description: "", qty: 1, rate: "", customPurchaseRate: null };
+      } else {
+        appState.rows = appState.rows.filter((r) => r.id !== rowId);
+      }
+      renderQuotationRows();
+      recalculateQuotationTotals();
+    }
+
+    function getEffectivePurchaseRate(row) {
+      const savedPrice = findPurchasePriceForDescription(row.description);
+      if (savedPrice !== null) return savedPrice;
+      if (row.customPurchaseRate !== null && !isNaN(Number(row.customPurchaseRate))) {
+        return Number(row.customPurchaseRate);
+      }
+      return null;
+    }
+
+    function buildRowMarginStripHtml(row) {
+      if (!appState.showProfits) return "";
+
+      const buyUnit = getEffectivePurchaseRate(row);
+      const hasDesc = (row.description || "").trim().length > 0;
+      if (buyUnit === null && !hasDesc) return "";
+
+      const qty = Math.max(0, Number(row.qty) || 0);
+      const saleUnit = Number(row.rate);
+      const hasSaleRate = row.rate !== "" && !isNaN(saleUnit);
+
+      if (buyUnit === null) {
+        return `
+          <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-500 font-medium">No saved purchase price for this item</span>
+            <div class="flex items-center gap-1.5">
+              <label class="text-slate-500 font-semibold">Buy Rate (₹):</label>
+              <input type="number" step="0.01" min="0" placeholder="Enter buy ₹"
+                value="${row.customPurchaseRate !== null ? row.customPurchaseRate : ""}"
+                oninput="handleRowCustomPurchaseInput('${row.id}', this.value)"
+                class="w-24 text-[11px] font-bold bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500" />
+            </div>
+          </div>
+        `;
+      }
+
+      const buyTotal = buyUnit * qty;
+      const saleTotal = hasSaleRate ? saleUnit * qty : 0;
+      const netDiff = hasSaleRate ? saleTotal - buyTotal : 0;
+      const marginPct = hasSaleRate && saleTotal > 0 ? ((netDiff / saleTotal) * 100).toFixed(1) : "0.0";
+
+      const isLoss = hasSaleRate && netDiff < 0;
+      const badgeClass = !hasSaleRate
+        ? "bg-slate-100 text-slate-700 border-slate-200"
+        : isLoss
+          ? "bg-red-50 text-red-700 border-red-200"
+          : "bg-emerald-50 text-emerald-700 border-emerald-200";
+
+      const diffLabel = !hasSaleRate
+        ? "Enter Sale Rate"
+        : isLoss
+          ? `Loss: -${formatCurrency(Math.abs(netDiff))} (${marginPct}%)`
+          : `Profit: +${formatCurrency(netDiff)} (${marginPct}%)`;
+
+      return `
+        <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2 text-slate-700">
+            <span class="font-semibold text-slate-500">Buy:</span>
+            <span class="font-extrabold text-slate-900">${formatCurrency(buyUnit)}/unit</span>
+            <span class="text-slate-400">(${formatCurrency(buyTotal)})</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg border font-extrabold ${badgeClass}">
+            ${diffLabel}
+          </span>
+        </div>
+      `;
+    }
+
+    function refreshAllRowMarginStrips() {
+      appState.rows.forEach((row) => {
+        const stripContainer = document.getElementById(`margin-strip-${row.id}`);
+        if (stripContainer) {
+          stripContainer.innerHTML = buildRowMarginStripHtml(row);
+        }
+      });
+    }
+
+    function handleRowCustomPurchaseInput(rowId, val) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      row.customPurchaseRate = val === "" ? null : parseFloat(val);
+      recalculateQuotationTotals();
+    }
+
+    function handleRowDescriptionInput(rowId, val) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      row.description = val;
+      renderAutocompleteDropdown(rowId, val);
+      const stripContainer = document.getElementById(`margin-strip-${rowId}`);
+      if (stripContainer) {
+        stripContainer.innerHTML = buildRowMarginStripHtml(row);
+      }
+      recalculateQuotationTotals();
+    }
+
+    function handleRowQtyInput(rowId, val) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      row.qty = val === "" ? 0 : parseFloat(val);
+      updateRowLineTotalDisplay(rowId);
+      const stripContainer = document.getElementById(`margin-strip-${rowId}`);
+      if (stripContainer) {
+        stripContainer.innerHTML = buildRowMarginStripHtml(row);
+      }
+      recalculateQuotationTotals();
+    }
+
+    function handleRowRateInput(rowId, val) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      row.rate = val;
+      updateRowLineTotalDisplay(rowId);
+      const stripContainer = document.getElementById(`margin-strip-${rowId}`);
+      if (stripContainer) {
+        stripContainer.innerHTML = buildRowMarginStripHtml(row);
+      }
+      recalculateQuotationTotals();
+    }
+
+    function updateRowLineTotalDisplay(rowId) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      const total = (Number(row.qty) || 0) * (Number(row.rate) || 0);
+      const el = document.getElementById(`row-total-${rowId}`);
+      if (el) el.textContent = formatCurrency(total);
+    }
+
+    function renderAutocompleteDropdown(rowId, query) {
+      const dropdown = document.getElementById(`autocomplete-${rowId}`);
+      if (!dropdown) return;
+
+      const q = (query || "").trim().toLowerCase();
+      const matches = appState.purchaseItems.filter((item) =>
+        q === "" ? true : item.name.toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      dropdown.innerHTML = matches
+        .slice(0, 8)
+        .map(
+          (item) => `
+          <button type="button"
+            onmousedown="selectAutocompleteItem('${rowId}', '${item.id}')"
+            ontouchstart="selectAutocompleteItem('${rowId}', '${item.id}')"
+            class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between gap-2 border-b border-slate-100 last:border-none">
+            <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</span>
+            ${appState.showProfits
+              ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">Buy: ${formatCurrency(item.purchasePrice)}</span>`
+              : ""}
+          </button>
+        `
+        )
+        .join("");
+
+      dropdown.classList.remove("hidden");
+    }
+
+    function hideAutocompleteDropdown(rowId) {
+      setTimeout(() => {
+        const dropdown = document.getElementById(`autocomplete-${rowId}`);
+        if (dropdown) dropdown.classList.add("hidden");
+      }, 150);
+    }
+
+    function selectAutocompleteItem(rowId, itemId) {
+      const row = appState.rows.find((r) => r.id === rowId);
+      const item = appState.purchaseItems.find((i) => i.id === itemId);
+      if (!row || !item) return;
+
+      row.description = item.name;
+      const descInput = document.getElementById(`desc-input-${rowId}`);
+      if (descInput) descInput.value = item.name;
+
+      const dropdown = document.getElementById(`autocomplete-${rowId}`);
+      if (dropdown) dropdown.classList.add("hidden");
+
+      const stripContainer = document.getElementById(`margin-strip-${rowId}`);
+      if (stripContainer) {
+        stripContainer.innerHTML = buildRowMarginStripHtml(row);
+      }
+
+      recalculateQuotationTotals();
+
+      const rateInput = document.getElementById(`rate-input-${rowId}`);
+      if (rateInput) rateInput.focus();
+    }
+
+    function renderQuotationRows() {
+      const container = document.getElementById("quotation-rows-container");
+      container.innerHTML = appState.rows
+        .map((row, idx) => {
+          const lineTotal = (Number(row.qty) || 0) * (Number(row.rate) || 0);
+          return `
+            <div class="p-3.5 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/90 shadow-2xs relative">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[10px] font-extrabold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-full">ITEM #${idx + 1}</span>
+                <button type="button" onclick="removeQuotationRow('${row.id}')" title="Remove Row"
+                  class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-xl transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Item Description with Instant Autocomplete -->
+              <div class="relative mb-2.5">
+                <input type="text" id="desc-input-${row.id}"
+                  value="${escapeHtml(row.description)}"
+                  placeholder="Enter or select item description..."
+                  onfocus="renderAutocompleteDropdown('${row.id}', this.value)"
+                  oninput="handleRowDescriptionInput('${row.id}', this.value)"
+                  onblur="hideAutocompleteDropdown('${row.id}')"
+                  class="w-full text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <div id="autocomplete-${row.id}"
+                  class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-slate-300 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+                </div>
+              </div>
+
+              <!-- Qty, Sale Rate & Line Total -->
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-3">
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Qty</label>
+                  <input type="number" min="0" step="1" value="${row.qty}"
+                    oninput="handleRowQtyInput('${row.id}', this.value)"
+                    class="w-full text-xs sm:text-sm font-bold text-center text-slate-900 bg-white border border-slate-300 rounded-xl px-2 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="col-span-5">
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Sale Rate (₹)</label>
+                  <input type="number" id="rate-input-${row.id}" min="0" step="0.01" placeholder="0.00"
+                    value="${row.rate}"
+                    oninput="handleRowRateInput('${row.id}', this.value)"
+                    class="w-full text-xs sm:text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="col-span-4 text-right">
+                  <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Total</span>
+                  <span id="row-total-${row.id}" class="text-xs sm:text-sm font-extrabold text-slate-900 block py-2">
+                    ${formatCurrency(lineTotal)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Persistent Per-Row Purchase Price & Profit/Loss Strip -->
+              <div id="margin-strip-${row.id}">
+                ${buildRowMarginStripHtml(row)}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    function recalculateQuotationTotals() {
+      let itemsSubTotal = 0;
+      let totalPurchaseCost = 0;
+      let comparableSaleRevenue = 0;
+
+      appState.rows.forEach((row) => {
+        const qty = Math.max(0, Number(row.qty) || 0);
+        const saleRate = Number(row.rate) || 0;
+        const lineTotal = qty * saleRate;
+        itemsSubTotal += lineTotal;
+
+        const buyRate = getEffectivePurchaseRate(row);
+        if (buyRate !== null && row.rate !== "" && !isNaN(Number(row.rate))) {
+          totalPurchaseCost += buyRate * qty;
+          comparableSaleRevenue += lineTotal;
+        }
+      });
+
+      const serviceDesc = (document.getElementById("service-desc").value || "").trim() || "Installation & Service Charge";
+      const serviceAmount = Math.max(0, parseFloat(document.getElementById("service-amount").value) || 0);
+      const serviceWithGst = Boolean(appState.serviceWithGst);
+
+      const gstPct = parseFloat(document.getElementById("q-gst-rate").value) || 0;
+      const subTotal = itemsSubTotal + serviceAmount;
+      const taxableAmount = serviceWithGst ? subTotal : itemsSubTotal;
+      const gstAmount = (taxableAmount * gstPct) / 100;
+      const rawTotal = subTotal + gstAmount;
+
+      const roundMode = document.getElementById("q-round-mode").value;
+      let grandTotal = rawTotal;
+      let roundOff = 0;
+      if (roundMode === "auto") {
+        grandTotal = Math.round(rawTotal);
+        roundOff = grandTotal - rawTotal;
+      }
+
+      const isExclServiceNote = serviceAmount > 0 && !serviceWithGst && gstPct > 0;
+
+      document.getElementById("summary-subtotal").textContent = formatCurrency(subTotal);
+      document.getElementById("summary-gst-label").innerHTML = isExclServiceNote
+        ? `GST (${gstPct}%) <span class="text-[11px] font-medium text-slate-400">(excl. service)</span>`
+        : `GST (${gstPct}%)`;
+      document.getElementById("summary-gst").textContent = formatCurrency(gstAmount);
+      document.getElementById("summary-roundoff").textContent =
+        (roundOff >= 0 ? "+" : "-") + formatCurrency(Math.abs(roundOff));
+      document.getElementById("summary-grandtotal").textContent = formatCurrency(grandTotal);
+
+      // Update Sticky Bottom Summary Values
+      document.getElementById("sticky-subtotal").textContent = formatCurrency(subTotal);
+      document.getElementById("sticky-gst-wrap").innerHTML = isExclServiceNote
+        ? `GST (${gstPct}% <span class="text-[10px] text-slate-500">excl. service</span>): <strong class="text-slate-900">${formatCurrency(gstAmount)}</strong>`
+        : `GST (${gstPct}%): <strong class="text-slate-900">${formatCurrency(gstAmount)}</strong>`;
+      document.getElementById("sticky-grandtotal").textContent = formatCurrency(grandTotal);
+
+      // Service charge counts as pure service profit in the secret profit bar
+      const netProfit = (comparableSaleRevenue - totalPurchaseCost) + serviceAmount;
+      const totalSecretRevenue = comparableSaleRevenue + serviceAmount;
+      const marginPct = totalSecretRevenue > 0 ? ((netProfit / totalSecretRevenue) * 100).toFixed(1) : "0.0";
+      const profitBar = document.getElementById("bottom-secret-profit-bar");
+      const profitValEl = document.getElementById("bottom-secret-profit-value");
+
+      if (netProfit < 0) {
+        profitBar.className = "flex items-center gap-1 px-2 py-0.5 rounded-lg bg-red-50 border border-red-200 text-red-900 font-extrabold";
+        profitValEl.textContent = `-${formatCurrency(Math.abs(netProfit))} (${marginPct}%)`;
+      } else {
+        profitBar.className = "flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold";
+        profitValEl.textContent = `+${formatCurrency(netProfit)} (${marginPct}%)`;
+      }
+
+      return {
+        itemsSubTotal,
+        serviceDesc,
+        serviceAmount,
+        serviceWithGst,
+        subTotal,
+        taxableAmount,
+        gstPct,
+        gstAmount,
+        roundOff,
+        grandTotal,
+        netProfit,
+        marginPct
+      };
+    }
+
+    // =========================================================
+    // SAVE, EDIT & MANAGE QUOTATIONS
+    // =========================================================
+    function getCustomerFormFields() {
+      return {
+        customerName: document.getElementById("cust-name").value.trim(),
+        customerCompany: document.getElementById("cust-company").value.trim(),
+        customerPhoneGst: document.getElementById("cust-phone-gst").value.trim(),
+        customerAddress: document.getElementById("cust-address").value.trim()
+      };
+    }
+
+    function saveCurrentQuotation(silent = false) {
+      const isNewQuote = !appState.editingQuoteNumber;
+      let quoteNumber = isNewQuote
+        ? (document.getElementById("q-number").value.trim() || getNextSequentialQuotationNumber())
+        : appState.editingQuoteNumber;
+
+      // If this is a new quotation and that number already exists (created by Roshan or Kishan), auto-advance to next unique number so old quote is NEVER overwritten
+      if (isNewQuote && isQuotationNumberDuplicate(quoteNumber)) {
+        quoteNumber = getNextSequentialQuotationNumber();
+      }
+
+      document.getElementById("q-number").value = quoteNumber;
+      syncHeaderQuoteBadge(quoteNumber);
+
+      const dateStr = document.getElementById("q-date").value.trim() || getTodayDDMMYYYY();
+      const validity = document.getElementById("q-validity").value.trim() || appState.companyProfile.validityNote || "Quotation valid 7 days only";
+      const gstPct = parseFloat(document.getElementById("q-gst-rate").value) || 0;
+      const roundMode = document.getElementById("q-round-mode").value;
+      const cust = getCustomerFormFields();
+      const totals = recalculateQuotationTotals();
+      const activeUser = appState.activeUser || "Roshan";
+      const creatorName = appState.currentQuoteCreator || activeUser;
+
+      const savedClientRecord = upsertSavedClient(cust, true, true);
+
+      const quoteRecord = {
+        quoteNumber,
+        date: dateStr,
+        validity,
+        gstPct,
+        roundMode,
+        createdBy: creatorName,
+        lastEditedBy: activeUser,
+        comments: JSON.parse(JSON.stringify(appState.currentComments || [])),
+        clientId: savedClientRecord ? savedClientRecord.id : "",
+        ...cust,
+        serviceCharge: {
+          description: totals.serviceDesc,
+          amount: totals.serviceAmount,
+          withGst: totals.serviceWithGst
+        },
+        rows: JSON.parse(JSON.stringify(appState.rows)),
+        totals,
+        updatedAt: new Date().toISOString()
+      };
+
+      const existingIdx = appState.savedQuotations.findIndex(
+        (q) => q.quoteNumber.toLowerCase() === quoteNumber.toLowerCase()
+      );
+
+      if (existingIdx !== -1 && !isNewQuote) {
+        appState.savedQuotations[existingIdx] = quoteRecord;
+      } else {
+        appState.savedQuotations.unshift(quoteRecord);
+      }
+
+      appState.editingQuoteNumber = quoteNumber;
+      appState.currentQuoteCreator = creatorName;
+      updateCreatorPillUI();
+      document.getElementById("editing-mode-pill").classList.remove("hidden");
+
+      persistSavedQuotations();
+      updateSavedQuotesCount();
+      renderSavedQuotationsList();
+
+      // Push directly to Google Sheets with isNew flag so server enforces permanent unique number lock across Roshan & Kishan
+      syncActionToGoogleSheets({
+        action: "SAVE_QUOTATION",
+        isNew: isNewQuote,
+        quotation: quoteRecord
+      });
+
+      if (!silent) {
+        showToast(`Saved ${quoteNumber} (${creatorName})`);
+      }
+      return true;
+    }
+
+    function updateSavedQuotesCount() {
+      document.getElementById("saved-count-badge").textContent = appState.savedQuotations.length;
+    }
+
+    function loadQuotationIntoEditor(quoteNumber, openPdfImmediately = false) {
+      const found = appState.savedQuotations.find((q) => q.quoteNumber === quoteNumber);
+      if (!found) return;
+
+      appState.editingQuoteNumber = found.quoteNumber;
+      appState.currentQuoteCreator = found.createdBy || appState.activeUser || "Roshan";
+      appState.currentComments = Array.isArray(found.comments) ? JSON.parse(JSON.stringify(found.comments)) : [];
+      updateCreatorPillUI();
+      renderQuoteComments();
+
+      document.getElementById("q-number").value = found.quoteNumber;
+      syncHeaderQuoteBadge(found.quoteNumber);
+      document.getElementById("q-date").value = found.date || getTodayDDMMYYYY();
+      document.getElementById("q-validity").value = found.validity || appState.companyProfile.validityNote || "Quotation valid 7 days only";
+      document.getElementById("q-gst-rate").value = String(found.gstPct !== undefined ? found.gstPct : 18);
+      document.getElementById("q-round-mode").value = found.roundMode || "auto";
+
+      document.getElementById("cust-name").value = found.customerName || "";
+      document.getElementById("cust-company").value = found.customerCompany || "";
+      document.getElementById("cust-phone-gst").value = found.customerPhoneGst || "";
+      document.getElementById("cust-address").value = found.customerAddress || "";
+
+      const sel = document.getElementById("saved-client-selector");
+      if (sel) {
+        let matchingClient = null;
+        if (found.clientId) {
+          matchingClient = appState.savedClients.find((c) => c.id === found.clientId);
+        }
+        if (!matchingClient && (found.customerName || found.customerCompany)) {
+          const fName = (found.customerName || "").trim().toLowerCase();
+          const fComp = (found.customerCompany || "").trim().toLowerCase();
+          matchingClient = appState.savedClients.find((c) => {
+            const cName = (c.customerName || "").trim().toLowerCase();
+            const cComp = (c.customerCompany || "").trim().toLowerCase();
+            return (fName && cName === fName) || (fComp && cComp === fComp);
+          });
+        }
+        sel.value = matchingClient ? matchingClient.id : "";
+      }
+
+      const sc = found.serviceCharge || { description: "Installation & Service Charge", amount: 0, withGst: false };
+      document.getElementById("service-desc").value = sc.description || "Installation & Service Charge";
+      document.getElementById("service-amount").value = sc.amount > 0 ? sc.amount : "";
+      setServiceWithGst(Boolean(sc.withGst));
+
+      appState.rows = found.rows && found.rows.length > 0
+        ? JSON.parse(JSON.stringify(found.rows))
+        : [{ id: "row_" + Date.now(), description: "", qty: 1, rate: "", customPurchaseRate: null }];
+
+      document.getElementById("editing-mode-pill").classList.remove("hidden");
+      renderQuotationRows();
+      handleGstRateChange();
+      switchTab("quote");
+
+      if (openPdfImmediately) {
+        openPdfPreviewModal(false);
+      } else {
+        showToast(`Loaded ${found.quoteNumber} for editing`);
+      }
+    }
+
+    function deleteSavedQuotation(quoteNumber) {
+      appState.savedQuotations = appState.savedQuotations.filter((q) => q.quoteNumber !== quoteNumber);
+      persistSavedQuotations();
+      updateSavedQuotesCount();
+      renderSavedQuotationsList();
+      syncActionToGoogleSheets({
+        action: "DELETE_QUOTATION",
+        quoteNumber: quoteNumber
+      });
+      showToast(`Deleted ${quoteNumber}`);
+    }
+
+    function resetToNewQuotation() {
+      const nextNo = getNextSequentialQuotationNumber();
+      appState.editingQuoteNumber = null;
+      appState.currentQuoteCreator = appState.activeUser || "Roshan";
+      appState.currentComments = [];
+      updateCreatorPillUI();
+      renderQuoteComments();
+
+      document.getElementById("q-number").value = nextNo;
+      syncHeaderQuoteBadge(nextNo);
+      document.getElementById("q-date").value = getTodayDDMMYYYY();
+      document.getElementById("q-validity").value = appState.companyProfile.validityNote || DEFAULT_COMPANY_PROFILE.validityNote;
+      document.getElementById("q-gst-rate").value = "18";
+      document.getElementById("q-round-mode").value = "auto";
+
+      document.getElementById("cust-name").value = "";
+      document.getElementById("cust-company").value = "";
+      document.getElementById("cust-phone-gst").value = "";
+      document.getElementById("cust-address").value = "";
+
+      const sel = document.getElementById("saved-client-selector");
+      if (sel) sel.value = "";
+
+      document.getElementById("service-desc").value = "Installation & Service Charge";
+      document.getElementById("service-amount").value = "";
+      setServiceWithGst(false);
+
+      appState.rows = [
+        { id: "row_" + Date.now() + "_1", description: "", qty: 1, rate: "", customPurchaseRate: null }
+      ];
+
+      document.getElementById("editing-mode-pill").classList.add("hidden");
+      renderQuotationRows();
+      handleGstRateChange();
+      switchTab("quote");
+      showToast(`Started new ${nextNo}`);
+    }
+
+    function renderSavedQuotationsList() {
+      const container = document.getElementById("saved-quotations-list");
+      const query = (document.getElementById("saved-search-input").value || "").trim().toLowerCase();
+
+      const filtered = appState.savedQuotations.filter((q) => {
+        const hay = `${q.quoteNumber} ${q.customerName || ""} ${q.customerCompany || ""} ${q.createdBy || ""}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center text-xs text-slate-400">
+            ${appState.savedQuotations.length === 0
+              ? "No saved quotations yet. Create one in the Quote tab and tap Save Quotation."
+              : "No matching quotations found."}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((q) => {
+          const clientDisplay = q.customerCompany || q.customerName || "Walk-in / Unspecified Client";
+          const grandTotal = q.totals ? q.totals.grandTotal : 0;
+          const netProfit = q.totals ? q.totals.netProfit : 0;
+          const isLoss = netProfit < 0;
+          const creator = q.createdBy || "Roshan";
+          const isBhaiya = creator.toLowerCase() === "kishan";
+          const creatorBadgeClass = isBhaiya
+            ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+            : "bg-indigo-100 text-indigo-800 border-indigo-200";
+
+          const commentsArr = Array.isArray(q.comments) ? q.comments : [];
+          const latestComment = commentsArr.length > 0 ? commentsArr[commentsArr.length - 1] : null;
+
+          const secretBadge = appState.showProfits
+            ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                isLoss ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
+              }">
+                ${isLoss ? `Loss: -${formatCurrency(Math.abs(netProfit))}` : `Profit: +${formatCurrency(netProfit)}`}
+              </span>`
+            : "";
+
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md">
+                    ${escapeHtml(q.quoteNumber)}
+                  </span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${creatorBadgeClass}">
+                    By: ${escapeHtml(creator)}
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(q.date)}</span>
+                  ${secretBadge}
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(clientDisplay)}</div>
+                <div class="text-xs font-extrabold text-slate-700">Grand Total: ${formatCurrency(grandTotal)}</div>
+                ${latestComment ? `
+                  <div class="mt-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 flex items-start gap-1.5">
+                    <span class="font-extrabold text-indigo-700 shrink-0">${escapeHtml(latestComment.author)}:</span>
+                    <span class="truncate">${escapeHtml(latestComment.text)}</span>
+                    ${commentsArr.length > 1 ? `<span class="text-[10px] font-bold text-slate-400 shrink-0">(+${commentsArr.length - 1})</span>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', false)"
+                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', true)"
+                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>PDF</span>
+                </button>
+                <button onclick="deleteSavedQuotation('${escapeHtml(q.quoteNumber)}')" title="Delete Quotation"
+                  class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-slate-300">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // USER IDENTITY (ROSHAN / BHAIYA) & INTERNAL COMMENTS
+    // =========================================================
+    function openUserSelectModal() {
+      document.getElementById("user-select-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function selectActiveUser(name) {
+      const cleanName = (name || "Roshan").trim();
+      appState.activeUser = cleanName;
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, cleanName);
+      } catch (e) {}
+
+      if (!appState.editingQuoteNumber) {
+        appState.currentQuoteCreator = cleanName;
+      }
+      applyActiveUserUI();
+      document.getElementById("user-select-modal").classList.add("hidden");
+      showToast(`Active user: ${cleanName}`);
+    }
+
+    function selectCustomUser() {
+      const val = (document.getElementById("custom-user-name-input").value || "").trim();
+      if (!val) {
+        showToast("Please enter a name");
+        return;
+      }
+      selectActiveUser(val);
+    }
+
+    function applyActiveUserUI() {
+      const user = appState.activeUser || "Roshan";
+      const labelEl = document.getElementById("active-user-label");
+      const btnEl = document.getElementById("user-switch-btn");
+      if (labelEl) labelEl.textContent = user;
+      if (btnEl) {
+        if (user.toLowerCase() === "kishan") {
+          btnEl.className = "flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-xs font-extrabold border border-emerald-400/40 shadow-xs";
+        } else {
+          btnEl.className = "flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-xs font-extrabold border border-indigo-400/40 shadow-xs";
+        }
+      }
+      updateCreatorPillUI();
+    }
+
+    function updateCreatorPillUI() {
+      const pill = document.getElementById("quote-creator-pill");
+      if (!pill) return;
+      const creator = appState.currentQuoteCreator || appState.activeUser || "Roshan";
+      pill.textContent = `By: ${creator}`;
+      if (creator.toLowerCase() === "kishan") {
+        pill.className = "text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full";
+      } else {
+        pill.className = "text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full";
+      }
+    }
+
+    function addQuoteComment() {
+      const input = document.getElementById("new-comment-input");
+      const text = (input.value || "").trim();
+      if (!text) return;
+
+      const author = appState.activeUser || "Roshan";
+      const now = new Date();
+      const timeLabel = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + ", " +
+                        now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      appState.currentComments.push({
+        id: "cmt_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        author: author,
+        text: text,
+        timestamp: now.toISOString(),
+        timeLabel: timeLabel
+      });
+
+      input.value = "";
+      renderQuoteComments();
+
+      // Auto-save & sync immediately if quotation already exists or has content
+      saveCurrentQuotation(true);
+      showToast(`Comment added by ${author}`);
+    }
+
+    function deleteQuoteComment(commentId) {
+      appState.currentComments = appState.currentComments.filter((c) => c.id !== commentId);
+      renderQuoteComments();
+      if (appState.editingQuoteNumber) {
+        saveCurrentQuotation(true);
+      }
+    }
+
+    function renderQuoteComments() {
+      const listEl = document.getElementById("quote-comments-list");
+      if (!listEl) return;
+
+      if (!appState.currentComments || appState.currentComments.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 italic py-1">No comments yet. Add a note for Kishan or Roshan below.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.currentComments
+        .map((c) => {
+          const isBhaiya = (c.author || "").toLowerCase() === "kishan";
+          const bubbleBg = isBhaiya ? "bg-emerald-50/80 border-emerald-200" : "bg-indigo-50/80 border-indigo-200";
+          const nameColor = isBhaiya ? "text-emerald-800" : "text-indigo-800";
+          return `
+            <div class="p-2.5 rounded-xl border ${bubbleBg} flex items-start justify-between gap-2 text-xs">
+              <div class="space-y-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold ${nameColor}">${escapeHtml(c.author)}</span>
+                  <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(c.timeLabel || "")}</span>
+                </div>
+                <p class="text-slate-800 break-words leading-snug">${escapeHtml(c.text)}</p>
+              </div>
+              <button type="button" onclick="deleteQuoteComment('${escapeHtml(c.id)}')" title="Delete comment"
+                class="text-slate-400 hover:text-red-600 p-1 shrink-0">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // GOOGLE SHEETS & DRIVE LIVE MULTI-PHONE SYNC ENGINE
+    // =========================================================
+    let isCloudSyncing = false;
+
+    function openGoogleDriveModal() {
+      document.getElementById("gdrive-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeGoogleDriveModal() {
+      document.getElementById("gdrive-modal").classList.add("hidden");
+    }
+
+    function saveGoogleSheetWebAppUrl(val) {
+      const cleanUrl = (val || "").trim();
+      appState.gsheetWebAppUrl = cleanUrl;
+      try {
+        localStorage.setItem(STORAGE_KEYS.GSHEET_WEBAPP_URL, cleanUrl);
+      } catch (e) {}
+      if (cleanUrl) {
+        updateSyncStatusUI(true, "Google Sheet Connected", "Connected");
+        pullFromGoogleSheets(true);
+      } else {
+        updateSyncStatusUI(false, "Not Connected Yet", "Offline");
+      }
+    }
+
+    function updateSyncStatusUI(connected, statusLabel, pillText) {
+      const icon = document.getElementById("gdrive-status-icon");
+      const text = document.getElementById("gdrive-status-text");
+      const modalStatus = document.getElementById("gdrive-modal-status");
+      const pill = document.getElementById("gdrive-badge-pill");
+
+      if (modalStatus) modalStatus.textContent = statusLabel;
+      if (pill) {
+        pill.textContent = pillText;
+        pill.className = connected
+          ? "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800"
+          : "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700";
+      }
+      if (icon && text) {
+        if (connected) {
+          icon.classList.remove("text-sky-400");
+          icon.classList.add("text-emerald-400");
+          text.textContent = pillText;
+          text.classList.remove("text-sky-300");
+          text.classList.add("text-emerald-300");
+        } else {
+          icon.classList.remove("text-emerald-400");
+          icon.classList.add("text-sky-400");
+          text.textContent = "Sync";
+          text.classList.remove("text-emerald-300");
+          text.classList.add("text-sky-300");
+        }
+      }
+    }
+
+    function applyCloudPayloadToLocalState(data) {
+      if (!data || data.status !== "success") return;
+
+      if (data.companyProfile && typeof data.companyProfile === "object") {
+        const prevLogo = appState.companyProfile.logoDataUrl || "";
+        const prevStamp = appState.companyProfile.stampDataUrl || "";
+        const prevSig = appState.companyProfile.signatureDataUrl || "";
+
+        const incomingCp = Object.assign({}, data.companyProfile);
+        // Never overwrite valid local Data URLs with empty strings or blocked Google Drive redirect URLs
+        if (!incomingCp.logoDataUrl || incomingCp.logoDataUrl.startsWith("https://drive.google.com/")) {
+          incomingCp.logoDataUrl = prevLogo;
+        }
+        if (!incomingCp.stampDataUrl || incomingCp.stampDataUrl.startsWith("https://drive.google.com/")) {
+          incomingCp.stampDataUrl = prevStamp;
+        }
+        if (!incomingCp.signatureDataUrl || incomingCp.signatureDataUrl.startsWith("https://drive.google.com/")) {
+          incomingCp.signatureDataUrl = prevSig;
+        }
+
+        appState.companyProfile = Object.assign(
+          {},
+          JSON.parse(JSON.stringify(DEFAULT_COMPANY_PROFILE)),
+          incomingCp
+        );
+        localStorage.setItem(STORAGE_KEYS.COMPANY_PROFILE, JSON.stringify(appState.companyProfile));
+        applyCompanyProfileToUI(true);
+      }
+
+      if (Array.isArray(data.purchaseItems)) {
+        appState.purchaseItems = data.purchaseItems;
+        localStorage.setItem(STORAGE_KEYS.PURCHASE_ITEMS, JSON.stringify(appState.purchaseItems));
+      }
+
+      if (Array.isArray(data.quotations)) {
+        appState.savedQuotations = data.quotations.sort(
+          (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+        );
+        localStorage.setItem(STORAGE_KEYS.SAVED_QUOTES, JSON.stringify(appState.savedQuotations));
+
+        // If currently viewing an open quotation, refresh its comments live!
+        if (appState.editingQuoteNumber) {
+          const updatedOpenQuote = appState.savedQuotations.find(
+            (q) => q.quoteNumber.toLowerCase() === appState.editingQuoteNumber.toLowerCase()
+          );
+          if (updatedOpenQuote && Array.isArray(updatedOpenQuote.comments)) {
+            appState.currentComments = JSON.parse(JSON.stringify(updatedOpenQuote.comments));
+            renderQuoteComments();
+          }
+        }
+      }
+
+      if (!Array.isArray(appState.savedClients)) {
+        appState.savedClients = [];
+      }
+
+      if (Array.isArray(data.clients)) {
+        data.clients.forEach((cloudClient) => {
+          if (!cloudClient) return;
+          const cloudName = (cloudClient.customerName || "").trim();
+          const cloudComp = (cloudClient.customerCompany || "").trim();
+          const cloudPhone = (cloudClient.customerPhoneGst || "").trim();
+          if (!cloudName && !cloudComp) return;
+
+          const idx = appState.savedClients.findIndex((existing) => {
+            if (cloudClient.id && existing.id && cloudClient.id === existing.id) {
+              return true;
+            }
+            const eName = (existing.customerName || "").trim().toLowerCase();
+            const eComp = (existing.customerCompany || "").trim().toLowerCase();
+            const ePhone = (existing.customerPhoneGst || "").trim().toLowerCase();
+            if (cloudPhone && ePhone && cloudPhone.toLowerCase() === ePhone && (cloudName.toLowerCase() === eName || cloudComp.toLowerCase() === eComp)) {
+              return true;
+            }
+            return cloudName.toLowerCase() === eName && cloudComp.toLowerCase() === eComp;
+          });
+
+          const mergedRecord = {
+            id: cloudClient.id || (idx !== -1 ? appState.savedClients[idx].id : ("cli_" + Date.now() + "_" + Math.floor(Math.random() * 1000))),
+            customerName: cloudName || (idx !== -1 ? appState.savedClients[idx].customerName : ""),
+            customerCompany: cloudComp || (idx !== -1 ? appState.savedClients[idx].customerCompany : ""),
+            customerPhoneGst: cloudPhone || (idx !== -1 ? appState.savedClients[idx].customerPhoneGst : ""),
+            customerAddress: (cloudClient.customerAddress || "").trim() || (idx !== -1 ? appState.savedClients[idx].customerAddress : ""),
+            savedBy: cloudClient.savedBy || (idx !== -1 ? appState.savedClients[idx].savedBy : "Roshan") || "Roshan",
+            updatedAt: cloudClient.updatedAt || (idx !== -1 ? appState.savedClients[idx].updatedAt : new Date().toISOString())
+          };
+
+          if (idx !== -1) {
+            appState.savedClients[idx] = mergedRecord;
+          } else {
+            appState.savedClients.push(mergedRecord);
+          }
+        });
+        persistSavedClients();
+      }
+
+      if (appState.savedClients.length === 0) {
+        rebuildSavedClientsFromQuotations(true);
+      }
+      // If user is currently on a brand new unsaved quote and its number was just taken on the other phone, auto-advance to next available number!
+      if (!appState.editingQuoteNumber) {
+        const currentQNo = (document.getElementById("q-number").value || "").trim();
+        if (isQuotationNumberDuplicate(currentQNo)) {
+          const freshNextNo = getNextSequentialQuotationNumber();
+          document.getElementById("q-number").value = freshNextNo;
+          syncHeaderQuoteBadge(freshNextNo);
+        }
+      }
+      renderSavedClientsDropdown();
+      renderMasterClientsList();
+      updatePurchaseCounts();
+      updateSavedQuotesCount();
+      renderPurchaseItemsList();
+      renderSavedQuotationsList();
+      refreshAllRowMarginStrips();
+      recalculateQuotationTotals();
+
+      const stamp = new Date().toLocaleString("en-IN");
+      localStorage.setItem(STORAGE_KEYS.GDRIVE_LAST_SYNC, stamp);
+      const lastSyncEl = document.getElementById("gdrive-last-sync");
+      if (lastSyncEl) lastSyncEl.textContent = "Last synced: " + stamp;
+    }
+
+    async function pullFromGoogleSheets(manual = false) {
+      if (!appState.gsheetWebAppUrl || isCloudSyncing) {
+        if (manual && !appState.gsheetWebAppUrl) {
+          showToast("Paste Google Sheet Web App URL first");
+        }
+        return;
+      }
+
+      isCloudSyncing = true;
+      updateSyncStatusUI(true, "Fetching latest data...", "Syncing...");
+
+      try {
+        const res = await fetch(appState.gsheetWebAppUrl + "?t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (data && data.status === "success") {
+          applyCloudPayloadToLocalState(data);
+          updateSyncStatusUI(true, "Synced with Google Sheets", "Synced");
+          if (manual) showToast("Synced with Google Sheets!");
+        } else {
+          updateSyncStatusUI(false, "Sync error — check URL", "Error");
+          if (manual) showToast("Sync error: " + (data.message || "Invalid response"));
+        }
+      } catch (err) {
+        console.error("Pull sync error:", err);
+        updateSyncStatusUI(false, "Offline — saved locally", "Offline");
+        if (manual) showToast("Could not connect to Google Sheet");
+      } finally {
+        isCloudSyncing = false;
+      }
+    }
+
+    async function syncActionToGoogleSheets(payloadObj) {
+      if (!appState.gsheetWebAppUrl) return;
+      updateSyncStatusUI(true, "Saving to Google Sheet...", "Saving...");
+      console.log("CLIENT_PAYLOAD_OUT:", JSON.stringify(payloadObj));
+
+      try {
+        const res = await fetch(appState.gsheetWebAppUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payloadObj)
+        });
+        const data = await res.json();
+        if (data && data.status === "success") {
+          applyCloudPayloadToLocalState(data);
+          updateSyncStatusUI(true, "Synced with Google Sheets", "Synced");
+        } else {
+          console.error("GSheet sync error response:", data);
+          updateSyncStatusUI(false, "Sync error — check URL", "Error");
+          if (data && data.message) {
+            showToast("Sync error: " + data.message);
+          }
+        }
+      } catch (err) {
+        console.error("Push sync error:", err);
+        updateSyncStatusUI(false, "Saved locally (will sync when online)", "Local");
+      }
+    }
+
+    function triggerBackgroundGoogleDriveSync() {
+      if (!appState.gsheetWebAppUrl) return;
+      clearTimeout(window._gsheetItemsDebounce);
+      window._gsheetItemsDebounce = setTimeout(() => {
+        syncActionToGoogleSheets({
+          action: "SYNC_PURCHASE_ITEMS",
+          purchaseItems: appState.purchaseItems
+        });
+      }, 1200);
+    }
+
+    async function pushAllLocalToGoogleSheets() {
+      if (!appState.gsheetWebAppUrl) {
+        showToast("Paste Google Sheet Web App URL first");
+        return;
+      }
+      showToast("Pushing all local data to Google Sheet...");
+      await syncActionToGoogleSheets({
+        action: "SAVE_COMPANY_PROFILE",
+        companyProfile: appState.companyProfile
+      });
+      await syncActionToGoogleSheets({
+        action: "SYNC_PURCHASE_ITEMS",
+        purchaseItems: appState.purchaseItems
+      });
+      if (appState.savedClients && appState.savedClients.length > 0) {
+        await syncActionToGoogleSheets({
+          action: "SYNC_CLIENTS",
+          clients: appState.savedClients
+        });
+      }
+      for (const q of appState.savedQuotations) {
+        await syncActionToGoogleSheets({
+          action: "SAVE_QUOTATION",
+          quotation: q
+        });
+      }
+      showToast("All local data pushed to Google Sheet!");
+    }
+
+    function buildBackupPayload() {
+      return {
+        app: "VAISHNO_TECH_QUOTATION_TRACKER",
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        companyProfile: appState.companyProfile,
+        purchaseItems: appState.purchaseItems,
+        savedQuotations: appState.savedQuotations,
+        savedClients: appState.savedClients
+      };
+    }
+
+    function applyRestoredBackupData(payload) {
+      if (!payload || typeof payload !== "object") {
+        throw new Error("Invalid backup format");
+      }
+      if (payload.companyProfile && typeof payload.companyProfile === "object") {
+        appState.companyProfile = Object.assign(
+          {},
+          JSON.parse(JSON.stringify(DEFAULT_COMPANY_PROFILE)),
+          payload.companyProfile
+        );
+        localStorage.setItem(STORAGE_KEYS.COMPANY_PROFILE, JSON.stringify(appState.companyProfile));
+        applyCompanyProfileToUI(true);
+      }
+      if (Array.isArray(payload.purchaseItems)) {
+        appState.purchaseItems = payload.purchaseItems;
+        localStorage.setItem(STORAGE_KEYS.PURCHASE_ITEMS, JSON.stringify(appState.purchaseItems));
+      }
+      if (Array.isArray(payload.savedQuotations)) {
+        appState.savedQuotations = payload.savedQuotations;
+        localStorage.setItem(STORAGE_KEYS.SAVED_QUOTES, JSON.stringify(appState.savedQuotations));
+      }
+      if (Array.isArray(payload.savedClients)) {
+        appState.savedClients = payload.savedClients;
+        persistSavedClients();
+      }
+      updatePurchaseCounts();
+      updateSavedQuotesCount();
+      renderPurchaseItemsList();
+      renderSavedQuotationsList();
+      refreshAllRowMarginStrips();
+      recalculateQuotationTotals();
+    }
+
+    async function shareOrDownloadDriveBackup() {
+      const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const file = new File([blob], GDRIVE_BACKUP_FILENAME, { type: "application/json" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "VAISHNO TECH Drive Backup",
+            text: "VAISHNO TECH Purchase Items & Saved Quotations Backup",
+            files: [file]
+          });
+          showToast("Shared backup file!");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = GDRIVE_BACKUP_FILENAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${GDRIVE_BACKUP_FILENAME}`);
+    }
+
+    function handleRestoreBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyRestoredBackupData(parsed);
+          showToast("Backup restored successfully!");
+          closeGoogleDriveModal();
+        } catch (err) {
+          showToast("Invalid backup JSON file");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // EXACT FULL-PAGE VAISHNO TECH A4 PDF SHEET BUILDER
+    // =========================================================
+    function buildExactVaishnoTechA4Html() {
+      const cp = appState.companyProfile;
+      const quoteNo = document.getElementById("q-number").value.trim() || "VT-2026-001";
+      const dateStr = document.getElementById("q-date").value.trim() || getTodayDDMMYYYY();
+      const validityText = document.getElementById("q-validity").value.trim() || cp.validityNote || "Quotation valid 7 days only";
+      const cust = getCustomerFormFields();
+      const totals = recalculateQuotationTotals();
+
+      const customerBlockParts = [];
+      if (cust.customerName) {
+        customerBlockParts.push(`<div style="font-weight: 700; font-size: 12px; color: #0f172a;">${escapeHtml(cust.customerName)}</div>`);
+      }
+      if (cust.customerCompany) {
+        customerBlockParts.push(`<div style="font-weight: 700; font-size: 11.5px; color: #1e293b;">${escapeHtml(cust.customerCompany)}</div>`);
+      }
+      if (cust.customerAddress) {
+        customerBlockParts.push(`<div style="font-size: 11px; color: #1e293b;">${escapeHtml(cust.customerAddress)}</div>`);
+      }
+      if (cust.customerPhoneGst) {
+        customerBlockParts.push(`<div style="font-size: 11px; font-weight: 600; color: #334155;">${escapeHtml(cust.customerPhoneGst)}</div>`);
+      }
+
+      const customerLinesHtml = customerBlockParts.length > 0
+        ? customerBlockParts.join("")
+        : `<div style="height: 36px;"></div>`;
+
+      const validItems = appState.rows.filter(
+        (r) => r.description.trim() !== "" || Number(r.rate) > 0
+      );
+
+      const hasServiceCharge = totals.serviceAmount > 0;
+      const totalActualRows = validItems.length + (hasServiceCharge ? 1 : 0);
+
+      // Render ONLY actual entered items (+ Service Charge if > 0) with zero blank filler rows.
+      // If 0 items are entered at all, render 1 clean blank line so the table structure remains intact.
+      const filledRowsHtml = validItems
+        .map((item) => {
+          const qty = Number(item.qty) || 0;
+          const rate = Number(item.rate) || 0;
+          const total = qty * rate;
+          return `
+            <tr style="height: 24px; page-break-inside: avoid; break-inside: avoid;">
+              <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; border-left: none; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: left; font-weight: 500; color: #0f172a; word-wrap: break-word;">${escapeHtml(item.description)}</td>
+              <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 6px; line-height: 1.3; font-size: 11px; text-align: center; color: #0f172a;">${qty}</td>
+              <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: right; color: #0f172a;">${formatCurrency(rate)}</td>
+              <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: none; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: right; font-weight: 600; color: #0f172a;">${formatCurrency(total)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const serviceRowHtml = hasServiceCharge
+        ? `
+          <tr style="height: 24px; page-break-inside: avoid; break-inside: avoid;">
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; border-left: none; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: left; font-weight: 500; color: #0f172a; word-wrap: break-word;">
+              ${escapeHtml(totals.serviceDesc)}${!totals.serviceWithGst ? ` <span style="font-size: 10px; font-weight: 600; color: #475569;">(No GST)</span>` : ""}
+            </td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 6px; line-height: 1.3; font-size: 11px; text-align: center; color: #0f172a;">1</td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: right; color: #0f172a;">${formatCurrency(totals.serviceAmount)}</td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: none; padding: 5px 8px; line-height: 1.3; font-size: 11px; text-align: right; font-weight: 600; color: #0f172a;">${formatCurrency(totals.serviceAmount)}</td>
+          </tr>
+        `
+        : "";
+
+      const singleEmptyRowIfNoneHtml = totalActualRows === 0
+        ? `
+          <tr style="height: 24px;">
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; border-left: none; padding: 5px 8px;">&nbsp;</td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 6px;">&nbsp;</td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px 8px;">&nbsp;</td>
+            <td style="border-top: 1px solid #334155; border-bottom: 1px solid #334155; border-right: none; padding: 5px 8px;">&nbsp;</td>
+          </tr>
+        `
+        : "";
+
+      const termsArray = Array.isArray(cp.terms) ? cp.terms : [];
+      const termsListHtml = termsArray
+        .map((t, idx) => `<div style="margin-bottom: 3px;">${idx + 1}. ${escapeHtml(t)}</div>`)
+        .join("");
+
+      const pdfLogoHtml = cp.logoDataUrl
+        ? `<div style="width: 48px; height: 48px; background-color: #ffffff; border: 1.5px solid #0f172a; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; overflow: hidden;">
+            <img src="${cp.logoDataUrl}" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          </div>`
+        : `<div style="width: 46px; height: 46px; background-color: #1e3a8a; border: 1.5px solid #0f172a; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+              <polyline points="7.5 9.5 12 16.5 16.5 9.5"></polyline>
+            </svg>
+          </div>`;
+
+      // Authorized Stamp & Signature Rendering Block (Bottom-Right)
+      const hasStamp = Boolean(cp.stampDataUrl);
+      const hasSig = Boolean(cp.signatureDataUrl);
+      let stampAndSignatureHtml = "";
+
+      if (hasStamp && hasSig) {
+        stampAndSignatureHtml = `
+          <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 62px; margin: 4px 0 4px 0;">
+            <img src="${cp.stampDataUrl}" alt="Company Stamp" style="height: 60px; width: auto; max-width: 95px; object-fit: contain; mix-blend-mode: multiply;" />
+            <img src="${cp.signatureDataUrl}" alt="Authorized Signature" style="height: 46px; width: auto; max-width: 115px; object-fit: contain; margin-left: -14px; mix-blend-mode: multiply;" />
+          </div>
+        `;
+      } else if (hasStamp) {
+        stampAndSignatureHtml = `
+          <div style="display: flex; align-items: center; justify-content: flex-end; min-height: 62px; margin: 4px 0 4px 0;">
+            <img src="${cp.stampDataUrl}" alt="Company Stamp" style="height: 62px; width: auto; max-width: 110px; object-fit: contain; mix-blend-mode: multiply;" />
+          </div>
+        `;
+      } else if (hasSig) {
+        stampAndSignatureHtml = `
+          <div style="display: flex; align-items: center; justify-content: flex-end; min-height: 52px; margin: 4px 0 4px 0;">
+            <img src="${cp.signatureDataUrl}" alt="Authorized Signature" style="height: 48px; width: auto; max-width: 130px; object-fit: contain; mix-blend-mode: multiply;" />
+          </div>
+        `;
+      } else {
+        stampAndSignatureHtml = `<div style="height: 32px;"></div>`;
+      }
+
+      return `
+        <div style="border: 1.5px solid #0f172a; width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; background: #ffffff; box-sizing: border-box;">
+
+          <!-- TOP HEADER ROW -->
+          <table style="width: 100%; border-collapse: collapse; border-bottom: 1.5px solid #0f172a; margin: 0;">
+            <tr>
+              <!-- LEFT SIDE: COMPANY LOGO EMBLEM + COMPANY DETAILS -->
+              <td style="width: 60%; border-right: 1.5px solid #0f172a; padding: 13px 15px; vertical-align: top;">
+                <div style="display: flex; align-items: flex-start; gap: 11px;">
+                  ${pdfLogoHtml}
+                  <div style="font-size: 11px; line-height: 1.45; color: #0f172a;">
+                    <div style="font-size: 20px; font-weight: 800; color: #1e3a8a; letter-spacing: 0.5px; line-height: 1.15; margin-bottom: 4px;">
+                      ${escapeHtml(cp.name)}
+                    </div>
+                    ${cp.gstin ? `<div style="font-weight: 700;">GSTIN: ${escapeHtml(cp.gstin)}</div>` : ""}
+                    ${cp.address ? `<div>Address:- ${escapeHtml(cp.address)}</div>` : ""}
+                    ${cp.email ? `<div>Email ID-${escapeHtml(cp.email)}</div>` : ""}
+                    ${cp.phone ? `<div style="font-weight: 600;">Phone: ${escapeHtml(cp.phone)}</div>` : ""}
+                  </div>
+                </div>
+              </td>
+
+              <!-- RIGHT SIDE: QUOTATION HEADING, QUOTE NO, DATE, VALIDITY -->
+              <td style="width: 40%; background-color: #f8fafc; padding: 13px 15px; vertical-align: top; text-align: right;">
+                <div style="display: inline-block; font-size: 21px; font-weight: 800; color: #1e3a8a; letter-spacing: 1.2px; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 3px; margin-bottom: 10px;">
+                  QUOTATION
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px;">
+                  <tr>
+                    <td style="text-align: left; font-weight: 700; color: #334155; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">Quotation No:</td>
+                    <td style="text-align: right; font-weight: 800; color: #0f172a; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">${escapeHtml(quoteNo)}</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: left; font-weight: 700; color: #334155; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">Date:</td>
+                    <td style="text-align: right; font-weight: 700; color: #0f172a; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">${escapeHtml(dateStr)}</td>
+                  </tr>
+                </table>
+                <div style="margin-top: 9px; font-size: 10.8px; font-weight: 700; font-style: italic; color: #1e3a8a; text-align: right;">
+                  ${escapeHtml(validityText)}
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- CUSTOMER BOX -->
+          <div style="border-bottom: 1.5px solid #0f172a; margin: 0; padding: 0;">
+            <div style="background-color: #1e3a8a; color: #ffffff; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; padding: 4.5px 12px; text-transform: uppercase;">
+              CUSTOMER
+            </div>
+            <div style="padding: 8px 12px; min-height: 50px; line-height: 1.4;">
+              ${customerLinesHtml}
+            </div>
+          </div>
+
+          <!-- DYNAMIC HEIGHT FLUSH FULL-WIDTH 4-COLUMN TABLE (NO BLANK FILLER SPACE) -->
+          <div style="width: 100%; margin: 0; padding: 0;">
+            <table style="table-layout: fixed; width: 100%; margin: 0; padding: 0; border-collapse: collapse; font-size: 11px;">
+              <colgroup>
+                <col style="width: 56%;" />
+                <col style="width: 10%;" />
+                <col style="width: 17%;" />
+                <col style="width: 17%;" />
+              </colgroup>
+              <thead style="display: table-header-group;">
+                <tr style="background-color: #1e3a8a; color: #ffffff; border-bottom: 1px solid #334155;">
+                  <th style="width: 56%; border-right: 1px solid #475569; border-left: none; padding: 6px 8px; text-align: left; font-weight: 700; letter-spacing: 0.5px;">DESCRIPTION</th>
+                  <th style="width: 10%; border-right: 1px solid #475569; padding: 6px 6px; text-align: center; font-weight: 700; letter-spacing: 0.5px;">QTY</th>
+                  <th style="width: 17%; border-right: 1px solid #475569; padding: 6px 8px; text-align: right; font-weight: 700; letter-spacing: 0.5px;">RATE</th>
+                  <th style="width: 17%; border-right: none; padding: 6px 8px; text-align: right; font-weight: 700; letter-spacing: 0.5px;">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filledRowsHtml}
+                ${serviceRowHtml}
+                ${singleEmptyRowIfNoneHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- BOTTOM SECTION: TERMS & BANK DETAILS (LEFT) | SUMMARY TOTALS & STAMP/SIGNATURE (RIGHT) -->
+          <table class="no-break-block" style="width: 100%; border-collapse: collapse; border-top: 1.5px solid #0f172a; margin: 0;">
+            <tr>
+              <!-- LEFT COLUMN (62% WIDTH) -->
+              <td style="width: 62%; border-right: 1.5px solid #0f172a; padding: 10px 12px; vertical-align: top; font-size: 10.5px; line-height: 1.42; color: #0f172a;">
+                ${termsListHtml ? `
+                  <div style="font-weight: 800; font-size: 10.8px; text-decoration: underline; margin-bottom: 4px;">
+                    TERMS AND CONDITIONS
+                  </div>
+                  <div style="margin-bottom: 9px;">
+                    ${termsListHtml}
+                  </div>
+                ` : ""}
+                <div style="border-top: 1px solid #cbd5e1; padding-top: 7px; font-weight: 700; font-size: 10.5px; line-height: 1.48;">
+                  ${cp.bankName ? `<div>Bank Name - ${escapeHtml(cp.bankName)}</div>` : ""}
+                  ${cp.accHolder ? `<div>Account Holder Name - ${escapeHtml(cp.accHolder)}</div>` : ""}
+                  ${cp.accNo ? `<div>Account No - ${escapeHtml(cp.accNo)}</div>` : ""}
+                  ${cp.ifsc ? `<div>IFSC - ${escapeHtml(cp.ifsc)}</div>` : ""}
+                </div>
+                <div style="margin-top: 9px; font-weight: 700; font-style: italic; font-size: 11px; color: #1e3a8a;">
+                  Thank You For Your Business
+                </div>
+              </td>
+
+              <!-- RIGHT COLUMN (38% WIDTH) -->
+              <td style="width: 38%; padding: 0; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                  <tr>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: left;">SUB TOTAL</td>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: right;">${formatCurrency(totals.subTotal)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: left;">GST ${totals.gstPct}%</td>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: right;">${formatCurrency(totals.gstAmount)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: left;">ROUND OFF</td>
+                    <td style="padding: 7.5px 10px; border-bottom: 1px solid #334155; font-weight: 700; text-align: right;">${formatCurrency(totals.roundOff)}</td>
+                  </tr>
+                  <tr style="background-color: #1e3a8a; color: #ffffff;">
+                    <td style="padding: 9.5px 10px; border-bottom: 1.5px solid #0f172a; font-weight: 800; font-size: 12px; text-align: left;">GRAND TOTAL</td>
+                    <td style="padding: 9.5px 10px; border-bottom: 1.5px solid #0f172a; font-weight: 800; font-size: 12px; text-align: right;">${formatCurrency(totals.grandTotal)}</td>
+                  </tr>
+                </table>
+
+                <div style="padding: 11px 12px 9px 12px; text-align: right;">
+                  <div style="font-size: 10.5px; font-weight: 700; color: #0f172a;">
+                    For ${escapeHtml(cp.name)}
+                  </div>
+                  ${stampAndSignatureHtml}
+                  <div style="display: inline-block; border-top: 1px solid #475569; padding-top: 3px; font-size: 10px; font-weight: 600; color: #334155;">
+                    Authorized Signatory
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // PDF PREVIEW MODAL & DIRECT A4 DOWNLOAD
+    // =========================================================
+    function openPdfPreviewModal(autoSave = true) {
+      if (autoSave) {
+        const savedOk = saveCurrentQuotation(true);
+        if (savedOk === false) return;
+      }
+      const pdfSheet = document.getElementById("pdf-sheet");
+      pdfSheet.innerHTML = buildExactVaishnoTechA4Html();
+
+      const modal = document.getElementById("pdf-preview-modal");
+      modal.classList.remove("hidden");
+      scalePdfPreviewToViewport();
+      lucide.createIcons();
+    }
+
+    function closePdfPreviewModal() {
+      document.getElementById("pdf-preview-modal").classList.add("hidden");
+    }
+
+    function scalePdfPreviewToViewport() {
+      const container = document.getElementById("pdf-scroll-container");
+      const wrapper = document.getElementById("pdf-scale-wrapper");
+      const sheet = document.getElementById("pdf-sheet");
+      if (!container || !wrapper || !sheet) return;
+
+      const availableWidth = container.clientWidth - 24;
+      const scale = availableWidth < 794 ? Math.max(0.35, availableWidth / 794) : 1;
+      wrapper.style.transform = `scale(${scale})`;
+      wrapper.style.width = "794px";
+      wrapper.style.height = `${sheet.offsetHeight * scale}px`;
+    }
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("pdf-preview-modal").classList.contains("hidden")) {
+        scalePdfPreviewToViewport();
+      }
+    });
+
+    async function downloadDirectA4Pdf() {
+      const btn = document.getElementById("direct-download-pdf-btn");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Downloading PDF...</span>`;
+
+      try {
+        const quoteNo = (document.getElementById("q-number").value.trim() || "VT-2026-001").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const filename = `${quoteNo}.pdf`;
+
+        const stage = document.getElementById("offscreen-pdf-stage");
+        stage.innerHTML = `<div id="offscreen-a4-target" class="a4-sheet">${buildExactVaishnoTechA4Html()}</div>`;
+        const targetEl = document.getElementById("offscreen-a4-target");
+
+        const opt = {
+          margin: [6, 0, 6, 0],
+          filename: filename,
+          image: { type: "jpeg", quality: 0.98 },
+          pagebreak: {
+            mode: ["avoid-all", "css", "legacy"]
+          },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            width: 794,
+            windowWidth: 794,
+            scrollX: 0,
+            scrollY: 0
+          },
+          jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait"
+          }
+        };
+
+        if (typeof html2pdf !== "undefined") {
+          await html2pdf().set(opt).from(targetEl).save();
+          showToast(`Downloaded ${filename}`);
+        } else {
+          printSavePdfFallback();
+        }
+
+        stage.innerHTML = "";
+      } catch (err) {
+        console.error("Direct PDF download error:", err);
+        showToast("Opening Print / Save PDF...");
+        printSavePdfFallback();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function printSavePdfFallback() {
+      window.print();
+    }
+
+    // =========================================================
+    // INLINE PWA MANIFEST INITIALIZATION
+    // =========================================================
+    function initInlinePwaManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1e3a8a"/><polygon points="256 64 432 168 432 344 256 448 80 344 80 168 256 64" fill="none" stroke="#ffffff" stroke-width="34" stroke-linejoin="round"/><polyline points="172 204 256 336 340 204" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+        const manifest = {
+          name: "VAISHNO TECH — Quotation & Purchase Tracker",
+          short_name: "VAISHNO TECH",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const manifestLink = document.getElementById("pwa-manifest-link");
+        if (manifestLink) {
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+        }
+      } catch (e) {}
+    }
+
+    // Initialize App on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      initInlinePwaManifest();
+      loadPersistedData();
+      applyCompanyProfileToUI(true);
+
+      if (!appState.activeUser) {
+        openUserSelectModal();
+      } else {
+        appState.currentQuoteCreator = appState.activeUser;
+        applyActiveUserUI();
+      }
+
+      const nextNo = getNextSequentialQuotationNumber();
+      document.getElementById("q-date").value = getTodayDDMMYYYY();
+      document.getElementById("q-number").value = nextNo;
+      syncHeaderQuoteBadge(nextNo);
+
+      setServiceWithGst(false);
+      renderSavedClientsDropdown();
+      renderMasterClientsList();
+      updatePurchaseCounts();
+      updateSavedQuotesCount();
+      renderPurchaseItemsList();
+      renderQuotationRows();
+      renderSavedQuotationsList();
+      renderQuoteComments();
+      handleGstRateChange();
+      lucide.createIcons();
+
+      if (appState.gsheetWebAppUrl) {
+        updateSyncStatusUI(true, "Connected to Google Sheets", "Syncing...");
+        pullFromGoogleSheets(false);
+      }
+    });
+</script>
+</body>
+</html>
