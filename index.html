@@ -151,7 +151,7 @@
 
     <!-- Top Sticky Executive Gradient App Header -->
     <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white px-3.5 py-3 shadow-lg shadow-slate-950/15 border-b border-white/10 flex items-center justify-between gap-2">
-        <div onclick="switchTab('company')" title="Edit Company Logo & Details" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
+        <div onclick="switchTab('start')" title="Go to Main Choice Screen" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
             <!-- Custom Geometric VAISHNO TECH Logo or Uploaded Logo -->
             <div id="header-logo-container" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-md border border-white/20 overflow-hidden group-hover:ring-2 group-hover:ring-blue-400 transition">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -172,41 +172,271 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <!-- Active User Switcher (Roshan / Kishan) -->
             <button id="user-switch-btn" onclick="openUserSelectModal()" title="Switch Active User (Roshan / Kishan)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-xs font-extrabold border border-indigo-400/40 shadow-sm">
-                <i data-lucide="user" class="w-3.5 h-3.5 text-white"></i>
+                    class="flex items-center gap-1 px-1.5 py-1 rounded-md bg-indigo-600/90 hover:bg-indigo-500 active:scale-95 transition text-[10px] font-extrabold border border-indigo-400/30 shadow-xs">
+                <i data-lucide="user" class="w-2.5 h-2.5 text-white"></i>
                 <span id="active-user-label" class="text-white">Roshan</span>
+            </button>
+
+            <!-- GST Calculator Header Button -->
+            <button id="gst-calc-header-btn" onclick="openGstCalculatorModal()" title="GST Calculator"
+                    class="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 transition text-[11px] font-semibold border border-amber-500/30 text-amber-300">
+                <i data-lucide="calculator" class="w-3 h-3 text-amber-400"></i>
+                <span class="hidden xs:inline">GST</span>
             </button>
 
             <!-- Google Sheets & Drive Live Sync Button -->
             <button id="gdrive-header-btn" onclick="openGoogleDriveModal()" title="Google Sheets & Drive Sync"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-xs font-semibold border border-white/10 backdrop-blur-xs">
-                <i id="gdrive-status-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+                    class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 active:scale-95 transition text-[11px] font-semibold border border-white/10 backdrop-blur-xs">
+                <i id="gdrive-status-icon" data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
                 <span id="gdrive-status-text" class="hidden sm:inline text-sky-300">Sync</span>
             </button>
 
             <!-- Privacy Eye Toggle Button -->
             <button id="privacy-toggle-btn" onclick="toggleProfitPrivacy()" title="Show/Hide Purchase Prices & Profit/Loss"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-xs font-semibold border border-white/10 backdrop-blur-xs">
-                <i id="privacy-eye-icon" data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span id="privacy-eye-text" class="hidden sm:inline text-emerald-400">Margin ON</span>
+                    class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 active:scale-95 transition text-[11px] font-semibold border border-white/10 backdrop-blur-xs">
+                <i id="privacy-eye-icon" data-lucide="eye" class="w-3 h-3 text-emerald-400"></i>
+                <span id="privacy-eye-text" class="hidden sm:inline text-emerald-400">Margin</span>
             </button>
 
             <!-- + New Button -->
-            <button onclick="resetToNewQuotation()"
-                    class="flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 active:scale-95 transition text-xs font-extrabold shadow-md shadow-blue-600/30 border border-blue-400/30">
-                <i data-lucide="plus" class="w-4 h-4"></i>
+            <button onclick="resetToNewQuotation('QUOTATION')"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 active:scale-95 transition text-[11px] font-extrabold shadow-sm border border-blue-400/30">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>New</span>
             </button>
         </div>
     </header>
 
     <!-- ========================================================= -->
+    <!-- TAB 0: APP OPENING CHOICE SCREEN (QUOTATION / BUSINESS DASHBOARD / CHALLAN) -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-start" class="flex-1 p-4 sm:p-6 flex flex-col justify-center items-center my-auto space-y-5">
+
+        <div class="text-center space-y-1 max-w-md mx-auto">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-black uppercase tracking-wider mb-1">
+                 VAISHNO TECH MANEGE HUB
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight"></h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium"></p>
+        </div>
+
+        <div class="w-full max-w-md space-y-3.5 pt-2">
+            <!-- Button 1: Quotation (Estimate) -->
+            <button type="button" onclick="resetToNewQuotation('QUOTATION')"
+                    class="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-600/25 active:scale-[0.98] transition flex items-center justify-between gap-3 text-left">
+                <div class="flex items-center gap-3.5">
+                    <div class="p-3 rounded-xl bg-white/20 shrink-0">
+                        <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-sm sm:text-base text-white">📄 Quotation (Estimate)</div>
+                        <div class="text-xs text-blue-100 font-medium">Naya Estimate / Quotation banayein aur A4 PDF nikalein</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-right" class="w-5 h-5 text-white/80 shrink-0"></i>
+            </button>
+
+            <!-- Button 2: Business Dashboard -->
+            <button type="button" onclick="switchTab('analytics')"
+                    class="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white shadow-lg shadow-slate-900/20 active:scale-[0.98] transition flex items-center justify-between gap-3 text-left border border-slate-800">
+                <div class="flex items-center gap-3.5">
+                    <div class="p-3 rounded-xl bg-white/10 shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6 text-sky-400"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-sm sm:text-base text-white">📊 Business Dashboard</div>
+                        <div class="text-xs text-slate-300 font-medium">Kamai, Revenue, Net Profit aur Monthly Sales Report dekhein</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-right" class="w-5 h-5 text-white/80 shrink-0"></i>
+            </button>
+
+            <!-- Button 3: Delivery Challan Section -->
+            <button type="button" onclick="switchTab('challan')"
+                    class="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white shadow-lg shadow-purple-600/25 active:scale-[0.98] transition flex items-center justify-between gap-3 text-left">
+                <div class="flex items-center gap-3.5">
+                    <div class="p-3 rounded-xl bg-white/20 shrink-0">
+                        <i data-lucide="truck" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-sm sm:text-base text-white">🚚 Delivery Challan Section</div>
+                        <div class="text-xs text-purple-100 font-medium">Saved Quotation ko Delivery Challan me convert karein aur PDF nikalein</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-right" class="w-5 h-5 text-white/80 shrink-0"></i>
+            </button>
+        </div>
+
+        <!-- Quick Access Navigation Grid at Bottom of Start Screen -->
+        <div class="w-full max-w-md pt-3 border-t border-slate-200/80">
+            <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 text-center">Quick Access</div>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="switchTab('saved')"
+                        class="p-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition shadow-2xs">
+                    <i data-lucide="folder-check" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Saved Docs</span>
+                </button>
+                <button type="button" onclick="switchTab('items')"
+                        class="p-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition shadow-2xs">
+                    <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
+                    <span>Items Master</span>
+                </button>
+                <button type="button" onclick="switchTab('clients')"
+                        class="p-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition shadow-2xs">
+                    <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
+                    <span>Clients List</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 0.5: BUSINESS DASHBOARD & MONTHLY EARNINGS ANALYTICS  -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-analytics" class="hidden flex-1 p-3.5 sm:p-5 space-y-4">
+
+        <section class="vt-card p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white space-y-3.5 shadow-xl">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 uppercase tracking-wider">
+                        BUSINESS ANALYTICS
+                    </span>
+                    <h2 class="text-base sm:text-lg font-black text-white mt-1">Business Dashboard & Earning Report </h2>
+                </div>
+                <button onclick="pullFromGoogleSheets(true)" title="Refresh Sync"
+                        class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 text-xs font-bold border border-white/10 transition flex items-center gap-1.5 active:scale-95">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span>Sync</span>
+                </button>
+            </div>
+
+            <!-- Financial Summary Grid (Approved Only) -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-white/10">
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Approved Revenue</div>
+                    <div id="analytics-stat-sales" class="text-sm sm:text-base font-black text-emerald-400 mt-0.5">₹0.00</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Approved Net Profit</div>
+                    <div id="analytics-stat-profit" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">₹0.00</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Approved Count</div>
+                    <div id="analytics-stat-count" class="text-sm sm:text-base font-black text-white mt-0.5">0 Approved</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Breakdown -->
+        <section class="vt-card p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-blue-600"></i>
+                Quotation Approval Status Breakdown
+            </h3>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <div id="analytics-type-quote-count" class="text-base font-black text-emerald-700">0</div>
+                    <div class="text-[10px] font-bold uppercase text-emerald-800 mt-0.5">🟢 Approved</div>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                    <div id="analytics-type-pending-count" class="text-base font-black text-amber-700">0</div>
+                    <div class="text-[10px] font-bold uppercase text-amber-800 mt-0.5">🟡 Pending</div>
+                </div>
+                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900">
+                    <div id="analytics-type-rejected-count" class="text-base font-black text-red-700">0</div>
+                    <div class="text-[10px] font-bold uppercase text-red-800 mt-0.5">🔴 Rejected</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monthly Earnings Breakdown (Approved Only) -->
+        <section class="vt-card p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                <span>Monthly Earnings (Approved Quotations Only)</span>
+            </h3>
+            <div id="analytics-monthly-table-container" class="space-y-2">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- Quick Back Button -->
+        <div class="text-center pt-2">
+            <button type="button" onclick="switchTab('start')"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs shadow-md active:scale-95 transition">
+                ← Back to Choice Screen
+            </button>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 0.7: DELIVERY CHALLAN SECTION                         -->
+    <!-- ========================================================= -->
+    <main id="tab-panel-challan" class="hidden flex-1 p-3.5 sm:p-5 space-y-4">
+
+        <!-- Top Header Card -->
+        <section class="vt-card p-4 sm:p-5 bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-900 text-white space-y-2 shadow-xl">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30 uppercase tracking-wider">
+                        DISPATCH & DELIVERY
+                    </span>
+                    <h2 class="text-base sm:text-lg font-black text-white mt-1">Delivery Challan Section</h2>
+                </div>
+                <button type="button" onclick="resetToNewQuotation('CHALLAN')"
+                        class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>New Challan</span>
+                </button>
+            </div>
+            <p class="text-xs text-purple-100">Saved Quotation ko Delivery Challan me convert karein ya naya Challan banayein.</p>
+        </section>
+
+        <!-- Section 1: Saved Delivery Challans List -->
+        <section class="vt-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
+                    <i data-lucide="truck" class="w-4 h-4 text-purple-600"></i>
+                    <span>Saved Delivery Challans (<span id="challan-list-total">0</span>)</span>
+                </h3>
+            </div>
+            <div id="challans-list-container" class="space-y-2.5">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- Section 2: Convert Saved Quotation to Delivery Challan -->
+        <section class="vt-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4 text-blue-600"></i>
+                        <span>Convert Saved Quotation to Delivery Challan</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Quotation original hi rahega, uski duplicate Delivery Challan ban jayegi.</p>
+                </div>
+            </div>
+            <div id="quote-to-challan-list-container" class="space-y-2.5">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- Quick Back Button -->
+        <div class="text-center pt-2">
+            <button type="button" onclick="switchTab('start')"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs shadow-md active:scale-95 transition">
+                ← Back to Choice Screen
+            </button>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
     <!-- TAB 1: CREATE / EDIT QUOTATION                            -->
     <!-- ========================================================= -->
-    <main id="tab-panel-quote" class="flex-1 p-3 sm:p-4 space-y-4">
+    <main id="tab-panel-quote" class="hidden flex-1 p-3 sm:p-4 space-y-4">
 
         <!-- Quotation Meta Card -->
         <section class="vt-card p-4 sm:p-5 space-y-3.5">
@@ -216,12 +446,13 @@
                     Quotation Details
                 </h2>
                 <div class="flex items-center gap-1.5">
-            <span id="quote-creator-pill" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
-              By: Roshan
-            </span>
-                    <span id="editing-mode-pill" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
-              Editing Existing Quote
-            </span>
+                    <span id="quote-creator-pill" class="text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.2 rounded-md flex items-center gap-1">
+                      <i data-lucide="user" class="w-2.5 h-2.5 text-indigo-500"></i>
+                      <span>By: Roshan</span>
+                    </span>
+                    <span id="editing-mode-pill" class="hidden text-[9px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-md">
+                      Editing Existing Quote
+                    </span>
                 </div>
             </div>
 
@@ -437,16 +668,38 @@
 
             <input type="hidden" id="edit-purchase-id" value="" />
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="sm:col-span-2">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-5">
                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Item Name</label>
                     <input type="text" id="purchase-item-name" placeholder="e.g., Hikvision 2MP Dome Camera"
                            class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Purchase Price (₹)</label>
-                    <input type="number" id="purchase-item-price" step="0.01" min="0" placeholder="e.g., 500"
-                           class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">GST Rate (%)</label>
+                    <select id="purchase-item-gst-pct" onchange="handlePurchaseGstPctChange()"
+                            class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 px-2 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="18" selected>18% GST</option>
+                        <option value="28">28% GST</option>
+                        <option value="12">12% GST</option>
+                        <option value="5">5% GST</option>
+                        <option value="0">0% (Exempt)</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2.5">
+                    <label class="block text-[11px] font-semibold text-emerald-700 mb-1 flex items-center gap-1">
+                        <span>Without GST (Excl.)</span>
+                    </label>
+                    <input type="number" id="purchase-item-price-excl" step="0.01" min="0" placeholder="e.g., 500"
+                           oninput="handlePurchasePriceExclInput()"
+                           class="w-full text-xs sm:text-sm font-extrabold bg-emerald-50/50 text-emerald-900 rounded-xl border border-emerald-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2.5">
+                    <label class="block text-[11px] font-semibold text-blue-700 mb-1 flex items-center gap-1">
+                        <span>With GST (Incl.)</span>
+                    </label>
+                    <input type="number" id="purchase-item-price-incl" step="0.01" min="0" placeholder="e.g., 590"
+                           oninput="handlePurchasePriceInclInput()"
+                           class="w-full text-xs sm:text-sm font-extrabold bg-blue-50/50 text-blue-900 rounded-xl border border-blue-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
             </div>
 
@@ -499,14 +752,55 @@
                     </h2>
                     <p class="text-xs text-slate-500">Synced across Roshan & Kishan's phones via Google Sheets.</p>
                 </div>
-                <div class="relative w-40 sm:w-56">
-                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="saved-search-input" oninput="renderSavedQuotationsList()" placeholder="Search quote/client..."
-                           class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <!-- Month Selector Dropdown -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 flex-1 sm:flex-initial">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500 ml-1.5 shrink-0"></i>
+                        <select id="saved-month-filter" onchange="renderSavedQuotationsList()"
+                                class="text-xs font-bold text-slate-800 bg-transparent py-1 px-1 focus:outline-none cursor-pointer w-full">
+                            <option value="ALL">All Months</option>
+                        </select>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative flex-1 sm:w-48">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="saved-search-input" oninput="renderSavedQuotationsList()" placeholder="Search quote/client..."
+                               class="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
                 </div>
             </div>
 
-            <div id="saved-quotations-list" class="space-y-2.5">
+            <!-- Status Tabs (ALL | APPROVED | PENDING | REJECTED) -->
+            <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100/90 border border-slate-200 text-center text-xs font-extrabold">
+                <button id="status-tab-all" onclick="setSavedStatusFilter('ALL')"
+                        class="py-1.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition">
+                    📁 All (<span id="saved-cnt-all">0</span>)
+                </button>
+                <button id="status-tab-approved" onclick="setSavedStatusFilter('APPROVED')"
+                        class="py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 font-bold transition">
+                    🟢 Approved (<span id="saved-cnt-approved">0</span>)
+                </button>
+                <button id="status-tab-pending" onclick="setSavedStatusFilter('PENDING')"
+                        class="py-1.5 rounded-lg text-slate-600 hover:text-amber-700 font-bold transition">
+                    🟡 Pending (<span id="saved-cnt-pending">0</span>)
+                </button>
+                <button id="status-tab-rejected" onclick="setSavedStatusFilter('REJECTED')"
+                        class="py-1.5 rounded-lg text-slate-600 hover:text-red-700 font-bold transition">
+                    🔴 Rejected (<span id="saved-cnt-rejected">0</span>)
+                </button>
+            </div>
+
+            <!-- Quick Back Button to Main Choice Screen -->
+            <div class="text-right pt-1">
+                <button type="button" onclick="switchTab('start')"
+                        class="text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-end gap-1">
+                    <span>← Back to Choice Screen</span>
+                </button>
+            </div>
+
+            <div id="saved-quotations-list" class="space-y-2.5 pt-1">
                 <!-- Rendered dynamically -->
             </div>
         </section>
@@ -781,10 +1075,10 @@
     </main>
 
     <!-- Fixed Bottom Dock: Quote Action Bar + 4-Tab Mobile Navigation -->
-    <div class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-8px_24px_-6px_rgba(15,23,42,0.08)]">
+    <div id="main-bottom-dock" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-8px_24px_-6px_rgba(15,23,42,0.08)]">
         <div class="max-w-3xl mx-auto">
             <!-- Quote Tab Sticky Action & Summary Strip -->
-            <div id="quote-bottom-bar" class="px-3.5 pt-2.5 pb-2 space-y-2 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
+            <div id="quote-bottom-bar" class="hidden px-3.5 pt-2.5 pb-2 space-y-2 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
                 <!-- Compact Live Totals & Secret Profit Strip -->
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600">
@@ -987,6 +1281,103 @@
 </div>
 
 <!-- ========================================================= -->
+<!-- GST CALCULATOR MODAL                                       -->
+<!-- ========================================================= -->
+<div id="gst-calculator-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
+    <div class="vt-card max-w-md w-full p-4 sm:p-5 space-y-4 shadow-2xl border border-slate-700/50 bg-white">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+                <div class="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-sm text-slate-900">GST Calculator</h3>
+                    <p class="text-[11px] text-slate-500">Instant GST addition & removal breakdown</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeGstCalculatorModal()"
+                    class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Calculation Mode Tabs (Add GST vs Remove GST) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+            <button id="gst-calc-mode-add-btn" type="button" onclick="setGstCalcMode('add')"
+                    class="py-2 rounded-lg text-xs font-extrabold bg-amber-500 text-white shadow-xs transition">
+                Add GST (+)
+            </button>
+            <button id="gst-calc-mode-remove-btn" type="button" onclick="setGstCalcMode('remove')"
+                    class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                Remove GST (-)
+            </button>
+        </div>
+
+        <!-- Inputs: Amount & GST Rate -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+                <label id="gst-calc-amount-label" class="block text-[11px] font-bold text-slate-600 mb-1">Base Amount (Net ₹)</label>
+                <input type="number" id="gst-calc-amount-input" step="0.01" min="0" placeholder="e.g., 1000"
+                       oninput="calculateGstModalBreakdown()"
+                       class="w-full text-xs sm:text-sm font-extrabold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">GST Rate (%)</label>
+                <div class="flex items-center gap-1.5">
+                    <select id="gst-calc-rate-select" onchange="handleGstCalcRateSelectChange()"
+                            class="flex-1 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 px-2.5 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="18" selected>18% GST</option>
+                        <option value="28">28% GST</option>
+                        <option value="12">12% GST</option>
+                        <option value="5">5% GST</option>
+                        <option value="custom">Custom %</option>
+                    </select>
+                    <input type="number" id="gst-calc-custom-rate" step="0.1" min="0" placeholder="%"
+                           oninput="calculateGstModalBreakdown()"
+                           class="hidden w-16 text-xs font-bold rounded-xl border border-slate-300 px-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Breakdown Output Display -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600">
+                <span>Net Amount (Excl. GST):</span>
+                <span id="gst-calc-out-net" class="font-bold text-slate-900">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+                <span>CGST (<span id="gst-calc-out-cgst-pct">9</span>%):</span>
+                <span id="gst-calc-out-cgst" class="font-bold text-slate-800">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+                <span>SGST (<span id="gst-calc-out-sgst-pct">9</span>%):</span>
+                <span id="gst-calc-out-sgst" class="font-bold text-slate-800">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600 font-bold border-t border-slate-200 pt-1.5">
+                <span>Total GST Tax:</span>
+                <span id="gst-calc-out-tax" class="text-amber-700">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold border-t border-slate-300 pt-2 text-slate-900">
+                <span>Gross Amount (Incl. GST):</span>
+                <span id="gst-calc-out-gross" class="text-emerald-700">₹0.00</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="copyGstCalcGrossAmount()"
+                    class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Total</span>
+            </button>
+            <button type="button" onclick="closeGstCalculatorModal()"
+                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                Done
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
 <!-- FULL-SCREEN A4 PDF PREVIEW & DOWNLOAD MODAL               -->
 <!-- ========================================================= -->
 <div id="pdf-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/90 flex flex-col">
@@ -1006,8 +1397,13 @@
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">Print</span>
             </button>
+            <button id="modal-share-pdf-btn" onclick="sharePdfFromModal()" title="Share PDF"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow active:scale-95 transition">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span>Share PDF</span>
+            </button>
             <button id="direct-download-pdf-btn" onclick="downloadDirectA4Pdf()"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow">
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow active:scale-95 transition">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>Download PDF</span>
             </button>
@@ -1035,7 +1431,8 @@
       COMPANY_PROFILE: "vt_company_profile_v1",
       GSHEET_WEBAPP_URL: "vaishno_tech_gsheet_webapp_url_v1",
       ACTIVE_USER: "vaishno_tech_active_user_v1",
-      GDRIVE_LAST_SYNC: "vaishno_tech_gdrive_last_sync_v1"
+      GDRIVE_LAST_SYNC: "vaishno_tech_gdrive_last_sync_v1",
+      ACTIVE_TAB: "vaishno_tech_active_tab_v1"
     };
 
     const GDRIVE_BACKUP_FILENAME = "VAISHNO_TECH_Drive_Backup.json";
@@ -1047,7 +1444,7 @@
       signatureDataUrl: "",
       name: "VAISHNO TECH",
       gstin: "19BXJPM2888P1ZC",
-      address: "62E/41A Raja Subodh Chandra Mullick Road GD floor, Kolkata -700 092",
+      address: "4th Floor FL -G4 Akasher Ichha Jangra South Math ,24 PGS(N) Kolkata 700059",
       email: "vaishnotec@gmail.com",
       phone: "9681281691/8240215306",
       validityNote: "Quotation valid 7 days only",
@@ -1064,7 +1461,7 @@
     };
 
     const appState = {
-      activeTab: "quote",
+      activeTab: "start",
       activeUser: "",
       currentQuoteCreator: "",
       currentComments: [],
@@ -1164,7 +1561,8 @@
       rebuildSavedClientsFromQuotations(false);
 
       try {
-        appState.activeUser = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || "";
+        appState.activeUser = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || "Roshan";
+        appState.activeTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) || "start";
         const defaultUrl = "https://script.google.com/macros/s/AKfycbySBBLsitEgWca2eNLrx2SDszsQwFAU1xcSf8OWwbuGvieKuDc4y3Gs94wFhEVqIFI/exec";
         let savedUrl = localStorage.getItem(STORAGE_KEYS.GSHEET_WEBAPP_URL);
         if (!savedUrl || savedUrl.includes("AKfycbzFvre24_kisPNTQfcv")) {
@@ -1701,7 +2099,7 @@
         })
         .join("");
 
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function rebuildSavedClientsFromQuotations(shouldPersist = true) {
@@ -1787,10 +2185,255 @@
     }
 
     function getNextSequentialQuotationNumber() {
-      const year = new Date().getFullYear();
-      const prefix = `VT-${year}-`;
-      let maxNum = 0;
+      return getNextSequentialNumberForType("QUOTATION");
+    }
 
+    function syncHeaderQuoteBadge(val) {
+      const badge = document.getElementById("header-quote-badge");
+      if (badge) badge.textContent = (val || "").trim() || "VT-2026-001";
+    }
+
+    // =========================================================
+    // NAVIGATION & PRIVACY EYE TOGGLE
+    // =========================================================
+    let _tabHistory = [];
+
+    function safeCreateIcons() {
+      try {
+        if (typeof lucide !== "undefined" && lucide && typeof lucide.createIcons === "function") {
+          lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(tabName, isBackNav = false) {
+      if (!Array.isArray(_tabHistory)) _tabHistory = [];
+      if (!isBackNav && appState.activeTab && appState.activeTab !== tabName) {
+        _tabHistory.push(appState.activeTab);
+      }
+      appState.activeTab = tabName;
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
+      } catch (e) {}
+
+      const headerBadge = document.getElementById("header-quote-badge");
+      if (headerBadge) {
+        if (tabName === "quote") {
+          headerBadge.classList.remove("hidden");
+        } else {
+          headerBadge.classList.add("hidden");
+        }
+      }
+
+      ["start", "analytics", "challan", "quote", "items", "clients", "saved", "company"].forEach((t) => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (panel) {
+          if (t === tabName) {
+            panel.classList.remove("hidden");
+          } else {
+            panel.classList.add("hidden");
+          }
+        }
+        if (btn) {
+          if (t === tabName) {
+            btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 text-blue-700 bg-blue-50/90 border border-blue-200/70 shadow-2xs transition";
+          } else {
+            btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 border border-transparent transition";
+          }
+        }
+      });
+
+      const mainDock = document.getElementById("main-bottom-dock");
+      const bottomBar = document.getElementById("quote-bottom-bar");
+      const appShell = document.getElementById("app-shell");
+
+      if (mainDock) {
+        if (tabName === "quote") {
+          mainDock.classList.remove("hidden");
+        } else {
+          mainDock.classList.add("hidden");
+        }
+      }
+
+      if (tabName === "quote") {
+        if (bottomBar) bottomBar.classList.remove("hidden");
+        if (appShell) appShell.className = "max-w-3xl w-full mx-auto flex-1 flex flex-col bg-slate-50/90 min-h-screen shadow-xl shadow-slate-900/5 pb-40";
+      } else {
+        if (bottomBar) bottomBar.classList.add("hidden");
+        if (appShell) appShell.className = "max-w-3xl w-full mx-auto flex-1 flex flex-col bg-slate-50/90 min-h-screen shadow-xl shadow-slate-900/5 pb-6";
+      }
+
+      if (tabName === "analytics") renderBusinessAnalyticsDashboard();
+      if (tabName === "challan") renderChallanSectionLists();
+      if (tabName === "items") renderPurchaseItemsList();
+      if (tabName === "clients") renderMasterClientsList();
+      if (tabName === "saved") renderSavedQuotationsList();
+      if (tabName === "company") applyCompanyProfileToUI(false);
+      safeCreateIcons();
+    }
+
+    function handleAppBackNavigation() {
+      try {
+        const pdfModal = document.getElementById("pdf-preview-modal");
+        if (pdfModal && !pdfModal.classList.contains("hidden")) {
+          closePdfPreviewModal();
+          return;
+        }
+
+        const gstModal = document.getElementById("gst-calculator-modal");
+        if (gstModal && !gstModal.classList.contains("hidden")) {
+          closeGstCalculatorModal();
+          return;
+        }
+
+        const gdriveModal = document.getElementById("gdrive-modal");
+        if (gdriveModal && !gdriveModal.classList.contains("hidden")) {
+          closeGoogleDriveModal();
+          return;
+        }
+
+        const userModal = document.getElementById("user-select-modal");
+        if (userModal && !userModal.classList.contains("hidden")) {
+          document.getElementById("user-select-modal").classList.add("hidden");
+          return;
+        }
+
+        if (Array.isArray(_tabHistory) && _tabHistory.length > 0) {
+          const prevTab = _tabHistory.pop();
+          switchTab(prevTab, true);
+          return;
+        }
+
+        if (appState.activeTab !== "start") {
+          switchTab("start", true);
+          return;
+        }
+
+        if (window.AndroidDownloader && window.AndroidDownloader.closeApp) {
+          window.AndroidDownloader.closeApp();
+        }
+      } catch (e) {
+        if (window.AndroidDownloader && window.AndroidDownloader.closeApp) {
+          window.AndroidDownloader.closeApp();
+        }
+      }
+    }
+
+    function renderChallanSectionLists() {
+      const challanContainer = document.getElementById("challans-list-container");
+      const convertContainer = document.getElementById("quote-to-challan-list-container");
+      const totalBadge = document.getElementById("challan-list-total");
+
+      if (!challanContainer || !convertContainer) return;
+
+      const challans = appState.savedQuotations.filter((q) => q.documentType === "CHALLAN");
+      const convertedQuoteNumbers = new Set(
+        challans.map((dc) => (dc.convertedFromQuoteNumber || "").toLowerCase())
+      );
+
+      const quotations = appState.savedQuotations.filter((q) => {
+        if ((q.documentType || "QUOTATION") !== "QUOTATION") return false;
+        if (convertedQuoteNumbers.has((q.quoteNumber || "").toLowerCase())) return false;
+        return true;
+      });
+
+      if (totalBadge) totalBadge.textContent = challans.length;
+
+      // Render Saved Delivery Challans
+      if (challans.length === 0) {
+        challanContainer.innerHTML = `
+          <div class="py-6 text-center text-xs text-slate-400 italic">
+            No saved Delivery Challans yet. Convert a quotation below or tap "+ New Challan".
+          </div>
+        `;
+      } else {
+        challanContainer.innerHTML = challans.map((dc) => {
+          const clientDisplay = dc.customerCompany || dc.customerName || "Walk-in Client";
+          const grandTotal = dc.totals ? dc.totals.grandTotal : 0;
+          return `
+            <div class="p-3 rounded-xl border border-purple-200 bg-purple-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-black px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-300">
+                    🚚 ${escapeHtml(dc.quoteNumber)}
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(dc.date)}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    By: ${escapeHtml(dc.createdBy || "Roshan")}
+                  </span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(clientDisplay)}</div>
+                <div class="text-xs font-extrabold text-purple-900">Total Value: ${formatCurrency(grandTotal)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                <button onclick="shareQuoteOnWhatsApp('${escapeHtml(dc.quoteNumber)}')" title="Send WhatsApp Message"
+                  class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="loadQuotationIntoEditor('${escapeHtml(dc.quoteNumber)}', false)"
+                  class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-800 border border-slate-300 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button onclick="previewDocPdf('${escapeHtml(dc.quoteNumber)}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-xs">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>Challan PDF</span>
+                </button>
+                <button onclick="deleteSavedQuotation('${escapeHtml(dc.quoteNumber)}')" title="Delete Challan"
+                  class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-slate-300">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Saved Quotations available for Conversion
+      if (quotations.length === 0) {
+        convertContainer.innerHTML = `
+          <div class="py-6 text-center text-xs text-slate-400 italic">
+            No saved quotations available for conversion.
+          </div>
+        `;
+      } else {
+        convertContainer.innerHTML = quotations.map((q) => {
+          const clientDisplay = q.customerCompany || q.customerName || "Walk-in Client";
+          const grandTotal = q.totals ? q.totals.grandTotal : 0;
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-black px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200">
+                    📄 ${escapeHtml(q.quoteNumber)}
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(q.date)}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(clientDisplay)}</div>
+                <div class="text-xs font-extrabold text-slate-700">${formatCurrency(grandTotal)}</div>
+              </div>
+              <button onclick="convertQuoteToChallan('${escapeHtml(q.quoteNumber)}')"
+                class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                <span>Convert to Delivery Challan</span>
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      safeCreateIcons();
+    }
+
+    function getNextSequentialNumberForType(docType = "QUOTATION") {
+      const year = new Date().getFullYear();
+      let prefix = `VT-${year}-`;
+      if (docType === "INVOICE") prefix = `INV-${year}-`;
+      if (docType === "CHALLAN") prefix = `DC-${year}-`;
+
+      let maxNum = 0;
       appState.savedQuotations.forEach((q) => {
         if (q.quoteNumber && q.quoteNumber.startsWith(prefix)) {
           const suffix = parseInt(q.quoteNumber.slice(prefix.length), 10);
@@ -1803,44 +2446,191 @@
       return `${prefix}${String(maxNum + 1).padStart(3, "0")}`;
     }
 
-    function syncHeaderQuoteBadge(val) {
-      document.getElementById("header-quote-badge").textContent = (val || "").trim() || "VT-2026-001";
+    function convertQuoteToChallan(quoteNumber) {
+      const q = appState.savedQuotations.find((item) => item.quoteNumber === quoteNumber);
+      if (!q) {
+        showToast("Quotation not found");
+        return;
+      }
+
+      const dcNo = getNextSequentialNumberForType("CHALLAN");
+      const newChallan = JSON.parse(JSON.stringify(q));
+      newChallan.quoteNumber = dcNo;
+      newChallan.documentType = "CHALLAN";
+      newChallan.convertedFromQuoteNumber = q.quoteNumber;
+      newChallan.date = getTodayDDMMYYYY();
+      newChallan.updatedAt = new Date().toISOString();
+
+      appState.savedQuotations.unshift(newChallan);
+      persistSavedQuotations();
+      updateSavedQuotesCount();
+      renderSavedQuotationsList();
+      renderChallanSectionLists();
+
+      syncActionToGoogleSheets({
+        action: "SAVE_QUOTATION",
+        isNew: true,
+        quotation: newChallan
+      });
+
+      showToast(`Created Delivery Challan ${dcNo}`);
+      previewDocPdf(dcNo);
     }
 
-    // =========================================================
-    // NAVIGATION & PRIVACY EYE TOGGLE
-    // =========================================================
-    function switchTab(tabName) {
-      appState.activeTab = tabName;
-      ["quote", "items", "clients", "saved", "company"].forEach((t) => {
-        const panel = document.getElementById(`tab-panel-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tabName) {
-          panel.classList.remove("hidden");
-          btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 text-blue-700 bg-blue-50/90 border border-blue-200/70 shadow-2xs transition";
+    function previewDocPdf(docNo) {
+      const found = appState.savedQuotations.find((q) => q.quoteNumber === docNo);
+      if (!found) return;
+
+      document.getElementById("q-number").value = found.quoteNumber;
+      syncHeaderQuoteBadge(found.quoteNumber);
+      document.getElementById("q-date").value = found.date || getTodayDDMMYYYY();
+      document.getElementById("q-validity").value = found.validity || appState.companyProfile.validityNote || "Quotation valid 7 days only";
+
+      document.getElementById("cust-name").value = found.customerName || "";
+      document.getElementById("cust-company").value = found.customerCompany || "";
+      document.getElementById("cust-phone-gst").value = found.customerPhoneGst || "";
+      document.getElementById("cust-address").value = found.customerAddress || "";
+
+      appState.rows = found.rows && found.rows.length > 0
+        ? JSON.parse(JSON.stringify(found.rows))
+        : [{ id: "row_" + Date.now(), description: "", qty: 1, rate: "", customPurchaseRate: null }];
+
+      openPdfPreviewModal(false);
+    }
+
+    function shareQuoteOnWhatsApp(quoteNumber) {
+      const q = appState.savedQuotations.find((item) => item.quoteNumber === quoteNumber);
+      if (!q) return;
+
+      const clientName = q.customerName || q.customerCompany || "Client";
+      const total = q.totals ? formatCurrency(q.totals.grandTotal) : "₹0.00";
+      const docTypeTitle = q.documentType === "CHALLAN" ? "Delivery Challan" : "Quotation";
+      const phone = (q.customerPhoneGst || "").replace(/[^0-9]/g, "");
+
+      const text = `Hello ${clientName},\n\nPlease find details for ${docTypeTitle} *${q.quoteNumber}* from *${appState.companyProfile.name || "VAISHNO TECH"}*.\nTotal Amount: *${total}*\nDate: ${q.date}\n\nThank you!`;
+      const encodedText = encodeURIComponent(text);
+
+      let url = `https://api.whatsapp.com/send?text=${encodedText}`;
+      if (phone && phone.length >= 10) {
+        url = `https://api.whatsapp.com/send?phone=91${phone.slice(-10)}&text=${encodedText}`;
+      }
+      window.open(url, "_blank");
+    }
+
+    function updateQuoteStatus(quoteNumber, newStatus) {
+      const q = appState.savedQuotations.find((item) => item.quoteNumber === quoteNumber);
+      if (!q) return;
+
+      q.status = newStatus;
+      q.updatedAt = new Date().toISOString();
+
+      persistSavedQuotations();
+      renderSavedQuotationsList();
+      renderBusinessAnalyticsDashboard();
+
+      syncActionToGoogleSheets({
+        action: "SAVE_QUOTATION",
+        isNew: false,
+        quotation: q
+      });
+
+      const label = newStatus === "APPROVED" ? "🟢 Approved" : (newStatus === "REJECTED" ? "🔴 Rejected" : "🟡 Pending");
+      showToast(`Marked ${quoteNumber} as ${label}`);
+    }
+
+    function renderBusinessAnalyticsDashboard() {
+      let approvedSales = 0;
+      let approvedProfit = 0;
+      let approvedCount = 0;
+      let pendingCount = 0;
+      let rejectedCount = 0;
+
+      const monthlyMap = {};
+
+      appState.savedQuotations.forEach((q) => {
+        if (q.documentType === "CHALLAN") return;
+
+        const grandTotal = q.totals ? Number(q.totals.grandTotal) || 0 : 0;
+        const netProfit = q.totals ? Number(q.totals.netProfit) || 0 : 0;
+        const status = q.status || "PENDING";
+
+        if (status === "APPROVED") {
+          approvedCount++;
+          approvedSales += grandTotal;
+          approvedProfit += netProfit;
+
+          let monthKey = "Other";
+          if (q.date) {
+            const parts = q.date.split("/");
+            if (parts.length === 3) {
+              const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+              const mIdx = parseInt(parts[1], 10) - 1;
+              const year = parts[2];
+              if (mIdx >= 0 && mIdx < 12) {
+                monthKey = `${monthNames[mIdx]} ${year}`;
+              }
+            }
+          }
+
+          if (!monthlyMap[monthKey]) {
+            monthlyMap[monthKey] = { sales: 0, profit: 0, count: 0 };
+          }
+          monthlyMap[monthKey].sales += grandTotal;
+          monthlyMap[monthKey].profit += netProfit;
+          monthlyMap[monthKey].count += 1;
+
+        } else if (status === "REJECTED") {
+          rejectedCount++;
         } else {
-          panel.classList.add("hidden");
-          btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-500 hover:text-slate-900 border border-transparent transition";
+          pendingCount++;
         }
       });
 
-      const bottomBar = document.getElementById("quote-bottom-bar");
-      const appShell = document.getElementById("app-shell");
-      if (tabName === "quote") {
-        bottomBar.classList.remove("hidden");
-        appShell.classList.remove("pb-24");
-        appShell.classList.add("pb-40");
-      } else {
-        bottomBar.classList.add("hidden");
-        appShell.classList.remove("pb-40");
-        appShell.classList.add("pb-24");
-      }
+      const salesEl = document.getElementById("analytics-stat-sales");
+      if (salesEl) salesEl.textContent = formatCurrency(approvedSales);
 
-      if (tabName === "items") renderPurchaseItemsList();
-      if (tabName === "clients") renderMasterClientsList();
-      if (tabName === "saved") renderSavedQuotationsList();
-      if (tabName === "company") applyCompanyProfileToUI(false);
-      lucide.createIcons();
+      const profitEl = document.getElementById("analytics-stat-profit");
+      if (profitEl) profitEl.textContent = formatCurrency(approvedProfit);
+
+      const countEl = document.getElementById("analytics-stat-count");
+      if (countEl) countEl.textContent = `${approvedCount} Approved`;
+
+      const qEl = document.getElementById("analytics-type-quote-count");
+      if (qEl) qEl.textContent = approvedCount;
+
+      const pendEl = document.getElementById("analytics-type-pending-count");
+      if (pendEl) pendEl.textContent = pendingCount;
+
+      const rejEl = document.getElementById("analytics-type-rejected-count");
+      if (rejEl) rejEl.textContent = rejectedCount;
+
+      const monthlyContainer = document.getElementById("analytics-monthly-table-container");
+      if (monthlyContainer) {
+        const monthKeys = Object.keys(monthlyMap);
+        if (monthKeys.length === 0) {
+          monthlyContainer.innerHTML = `
+            <div class="py-4 text-center text-xs text-slate-400 italic">
+              No approved quotations yet. Mark quotations as Approved in the Saved tab to calculate monthly earnings.
+            </div>
+          `;
+        } else {
+          monthlyContainer.innerHTML = monthKeys.map((m) => {
+            const data = monthlyMap[m];
+            return `
+              <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-black text-slate-900">${m}</div>
+                  <div class="text-[11px] text-slate-500 font-semibold">${data.count} Approved Quotes</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-black text-emerald-700">Sales: ${formatCurrency(data.sales)}</div>
+                  <div class="text-[11px] font-extrabold text-sky-700">Profit: +${formatCurrency(data.profit)}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
     }
 
     function toggleProfitPrivacy() {
@@ -1865,7 +2655,7 @@
 
       refreshAllRowMarginStrips();
       renderSavedQuotationsList();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // =========================================================
@@ -1897,8 +2687,54 @@
     }
 
     // =========================================================
-    // TAB 2: PURCHASE ITEMS MASTER (ONLY NAME + PURCHASE PRICE)
+    // TAB 2: PURCHASE ITEMS MASTER (WITH & WITHOUT GST PRICES)
     // =========================================================
+    let _lastPurchasePriceInputSource = "excl";
+
+    function handlePurchasePriceExclInput() {
+      _lastPurchasePriceInputSource = "excl";
+      const exclEl = document.getElementById("purchase-item-price-excl");
+      const inclEl = document.getElementById("purchase-item-price-incl");
+      const gstEl = document.getElementById("purchase-item-gst-pct");
+      if (!exclEl || !inclEl || !gstEl) return;
+
+      const valExcl = parseFloat(exclEl.value);
+      const gstPct = parseFloat(gstEl.value) || 0;
+
+      if (!isNaN(valExcl) && valExcl >= 0) {
+        const valIncl = valExcl * (1 + gstPct / 100);
+        inclEl.value = (Math.round(valIncl * 100) / 100).toString();
+      } else {
+        inclEl.value = "";
+      }
+    }
+
+    function handlePurchasePriceInclInput() {
+      _lastPurchasePriceInputSource = "incl";
+      const exclEl = document.getElementById("purchase-item-price-excl");
+      const inclEl = document.getElementById("purchase-item-price-incl");
+      const gstEl = document.getElementById("purchase-item-gst-pct");
+      if (!exclEl || !inclEl || !gstEl) return;
+
+      const valIncl = parseFloat(inclEl.value);
+      const gstPct = parseFloat(gstEl.value) || 0;
+
+      if (!isNaN(valIncl) && valIncl >= 0) {
+        const valExcl = valIncl / (1 + gstPct / 100);
+        exclEl.value = (Math.round(valExcl * 100) / 100).toString();
+      } else {
+        exclEl.value = "";
+      }
+    }
+
+    function handlePurchaseGstPctChange() {
+      if (_lastPurchasePriceInputSource === "incl") {
+        handlePurchasePriceInclInput();
+      } else {
+        handlePurchasePriceExclInput();
+      }
+    }
+
     function updatePurchaseCounts() {
       document.getElementById("purchase-count-badge").textContent = appState.purchaseItems.length;
       document.getElementById("purchase-list-total").textContent = appState.purchaseItems.length;
@@ -1906,28 +2742,52 @@
 
     function savePurchaseItem() {
       const nameInput = document.getElementById("purchase-item-name");
-      const priceInput = document.getElementById("purchase-item-price");
+      const exclInput = document.getElementById("purchase-item-price-excl");
+      const inclInput = document.getElementById("purchase-item-price-incl");
+      const gstInput = document.getElementById("purchase-item-gst-pct");
       const editId = document.getElementById("edit-purchase-id").value;
 
       const name = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
+      let priceExcl = parseFloat(exclInput.value);
+      let priceIncl = parseFloat(inclInput.value);
+      const gstPct = parseFloat(gstInput.value) || 18;
 
       if (!name) {
         showToast("Please enter Item Name");
         nameInput.focus();
         return;
       }
-      if (isNaN(price) || price < 0) {
+
+      if (isNaN(priceExcl) && !isNaN(priceIncl)) {
+        priceExcl = priceIncl / (1 + gstPct / 100);
+      } else if (!isNaN(priceExcl) && isNaN(priceIncl)) {
+        priceIncl = priceExcl * (1 + gstPct / 100);
+      }
+
+      if (isNaN(priceExcl) || priceExcl < 0) {
         showToast("Please enter valid Purchase Price");
-        priceInput.focus();
+        if (exclInput) exclInput.focus();
         return;
       }
+
+      priceExcl = Math.round(priceExcl * 100) / 100;
+      priceIncl = Math.round(priceIncl * 100) / 100;
+
+      const itemData = {
+        name,
+        purchasePrice: priceExcl,
+        purchasePriceExcl: priceExcl,
+        purchasePriceIncl: priceIncl,
+        gstPct
+      };
 
       if (editId) {
         const idx = appState.purchaseItems.findIndex((i) => i.id === editId);
         if (idx !== -1) {
-          appState.purchaseItems[idx].name = name;
-          appState.purchaseItems[idx].purchasePrice = price;
+          appState.purchaseItems[idx] = {
+            ...appState.purchaseItems[idx],
+            ...itemData
+          };
         }
         showToast("Purchase item updated");
       } else {
@@ -1935,14 +2795,15 @@
           (i) => i.name.toLowerCase() === name.toLowerCase()
         );
         if (existingIdx !== -1) {
-          appState.purchaseItems[existingIdx].name = name;
-          appState.purchaseItems[existingIdx].purchasePrice = price;
+          appState.purchaseItems[existingIdx] = {
+            ...appState.purchaseItems[existingIdx],
+            ...itemData
+          };
           showToast("Updated existing item purchase price");
         } else {
           appState.purchaseItems.unshift({
             id: "item_" + Date.now(),
-            name,
-            purchasePrice: price
+            ...itemData
           });
           showToast("Purchase item saved");
         }
@@ -1960,8 +2821,16 @@
       const item = appState.purchaseItems.find((i) => i.id === id);
       if (!item) return;
       document.getElementById("edit-purchase-id").value = item.id;
-      document.getElementById("purchase-item-name").value = item.name;
-      document.getElementById("purchase-item-price").value = item.purchasePrice;
+      document.getElementById("purchase-item-name").value = item.name || "";
+
+      const gstPct = item.gstPct !== undefined ? item.gstPct : 18;
+      const priceExcl = item.purchasePriceExcl !== undefined ? item.purchasePriceExcl : (item.purchasePrice || 0);
+      const priceIncl = item.purchasePriceIncl !== undefined ? item.purchasePriceIncl : (priceExcl * (1 + gstPct / 100));
+
+      document.getElementById("purchase-item-gst-pct").value = String(gstPct);
+      document.getElementById("purchase-item-price-excl").value = priceExcl ? (Math.round(priceExcl * 100) / 100) : "";
+      document.getElementById("purchase-item-price-incl").value = priceIncl ? (Math.round(priceIncl * 100) / 100) : "";
+
       document.getElementById("purchase-form-title").textContent = "Edit Purchase Item";
       document.getElementById("purchase-save-btn-text").textContent = "Update Item";
       document.getElementById("purchase-cancel-edit-btn").classList.remove("hidden");
@@ -1971,7 +2840,9 @@
     function cancelEditPurchaseItem() {
       document.getElementById("edit-purchase-id").value = "";
       document.getElementById("purchase-item-name").value = "";
-      document.getElementById("purchase-item-price").value = "";
+      document.getElementById("purchase-item-price-excl").value = "";
+      document.getElementById("purchase-item-price-incl").value = "";
+      document.getElementById("purchase-item-gst-pct").value = "18";
       document.getElementById("purchase-form-title").textContent = "Add Purchase Item";
       document.getElementById("purchase-save-btn-text").textContent = "Save Purchase Item";
       document.getElementById("purchase-cancel-edit-btn").classList.add("hidden");
@@ -2007,36 +2878,50 @@
       }
 
       container.innerHTML = filtered
-        .map(
-          (item) => `
-          <div class="py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
-              <div class="text-[11px] font-semibold text-emerald-700">Purchase Price: ${formatCurrency(item.purchasePrice)}</div>
+        .map((item) => {
+          const gstPct = item.gstPct !== undefined ? item.gstPct : 18;
+          const priceExcl = item.purchasePriceExcl !== undefined ? item.purchasePriceExcl : (item.purchasePrice || 0);
+          const priceIncl = item.purchasePriceIncl !== undefined ? item.purchasePriceIncl : (priceExcl * (1 + gstPct / 100));
+
+          return `
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+                <div class="flex items-center gap-2 flex-wrap text-[11px]">
+                  <span class="font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    Without GST: ${formatCurrency(priceExcl)}
+                  </span>
+                  <span class="font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+                    With GST (${gstPct}%): ${formatCurrency(priceIncl)}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="editPurchaseItem('${item.id}')"
+                  class="p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deletePurchaseItem('${item.id}')"
+                  class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="editPurchaseItem('${item.id}')"
-                class="p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deletePurchaseItem('${item.id}')"
-                class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
 
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function findPurchasePriceForDescription(desc) {
       const clean = (desc || "").trim().toLowerCase();
       if (!clean) return null;
       const exact = appState.purchaseItems.find((i) => i.name.trim().toLowerCase() === clean);
-      if (exact) return Number(exact.purchasePrice);
+      if (exact) {
+        const priceExcl = exact.purchasePriceExcl !== undefined ? exact.purchasePriceExcl : exact.purchasePrice;
+        return Number(priceExcl);
+      }
       return null;
     }
 
@@ -2122,7 +3007,7 @@
       return `
         <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex items-center gap-2 text-slate-700">
-            <span class="font-semibold text-slate-500">Buy:</span>
+            <span class="font-semibold text-slate-500">Buy (Excl. GST):</span>
             <span class="font-extrabold text-slate-900">${formatCurrency(buyUnit)}/unit</span>
             <span class="text-slate-400">(${formatCurrency(buyTotal)})</span>
           </div>
@@ -2209,19 +3094,20 @@
 
       dropdown.innerHTML = matches
         .slice(0, 8)
-        .map(
-          (item) => `
-          <button type="button"
-            onmousedown="selectAutocompleteItem('${rowId}', '${item.id}')"
-            ontouchstart="selectAutocompleteItem('${rowId}', '${item.id}')"
-            class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between gap-2 border-b border-slate-100 last:border-none">
-            <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</span>
-            ${appState.showProfits
-              ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">Buy: ${formatCurrency(item.purchasePrice)}</span>`
-              : ""}
-          </button>
-        `
-        )
+        .map((item) => {
+          const buyExcl = item.purchasePriceExcl !== undefined ? item.purchasePriceExcl : item.purchasePrice;
+          return `
+            <button type="button"
+              onmousedown="selectAutocompleteItem('${rowId}', '${item.id}')"
+              ontouchstart="selectAutocompleteItem('${rowId}', '${item.id}')"
+              class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between gap-2 border-b border-slate-100 last:border-none">
+              <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.name)}</span>
+              ${appState.showProfits
+                ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">Buy (Excl. GST): ${formatCurrency(buyExcl)}</span>`
+                : ""}
+            </button>
+          `;
+        })
         .join("");
 
       dropdown.classList.remove("hidden");
@@ -2318,7 +3204,7 @@
         })
         .join("");
 
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function recalculateQuotationTotals() {
@@ -2497,7 +3383,10 @@
     }
 
     function updateSavedQuotesCount() {
-      document.getElementById("saved-count-badge").textContent = appState.savedQuotations.length;
+      const quoteCount = appState.savedQuotations.filter(
+        (q) => q.documentType !== "CHALLAN" && !(q.quoteNumber && q.quoteNumber.startsWith("DC-"))
+      ).length;
+      document.getElementById("saved-count-badge").textContent = quoteCount;
     }
 
     function loadQuotationIntoEditor(quoteNumber, openPdfImmediately = false) {
@@ -2573,8 +3462,8 @@
       showToast(`Deleted ${quoteNumber}`);
     }
 
-    function resetToNewQuotation() {
-      const nextNo = getNextSequentialQuotationNumber();
+    function resetToNewQuotation(docType = "QUOTATION") {
+      const nextNo = getNextSequentialNumberForType(docType);
       appState.editingQuoteNumber = null;
       appState.currentQuoteCreator = appState.activeUser || "Roshan";
       appState.currentComments = [];
@@ -2611,95 +3500,220 @@
       showToast(`Started new ${nextNo}`);
     }
 
+    let _savedStatusFilter = "ALL";
+
+    function setSavedStatusFilter(status) {
+      _savedStatusFilter = status;
+      ["all", "approved", "pending", "rejected"].forEach((st) => {
+        const btn = document.getElementById(`status-tab-${st}`);
+        if (!btn) return;
+        if (st.toUpperCase() === status) {
+          btn.className = "py-1.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition";
+        } else {
+          btn.className = "py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition";
+        }
+      });
+      renderSavedQuotationsList();
+    }
+
+    function populateSavedMonthDropdown() {
+      const select = document.getElementById("saved-month-filter");
+      if (!select) return;
+
+      const currentSelected = select.value || "ALL";
+      const monthSet = new Set();
+
+      appState.savedQuotations.forEach((q) => {
+        if (q.documentType === "CHALLAN") return;
+        if (q.date) {
+          const parts = q.date.split("/");
+          if (parts.length === 3) {
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            const year = parts[2];
+            if (mIdx >= 0 && mIdx < 12) {
+              monthSet.add(`${monthNames[mIdx]} ${year}`);
+            }
+          }
+        }
+      });
+
+      let html = `<option value="ALL">All Months</option>`;
+      Array.from(monthSet).forEach((m) => {
+        html += `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`;
+      });
+      select.innerHTML = html;
+      select.value = monthSet.has(currentSelected) ? currentSelected : "ALL";
+    }
+
     function renderSavedQuotationsList() {
+      populateSavedMonthDropdown();
+
       const container = document.getElementById("saved-quotations-list");
-      const query = (document.getElementById("saved-search-input").value || "").trim().toLowerCase();
+      const query = (document.getElementById("saved-search-input")?.value || "").trim().toLowerCase();
+      const selectedMonth = document.getElementById("saved-month-filter")?.value || "ALL";
+
+      let allCount = 0;
+      let appCount = 0;
+      let pendCount = 0;
+      let rejCount = 0;
+
+      // Calculate counts for badges
+      appState.savedQuotations.forEach((q) => {
+        if (q.documentType === "CHALLAN" || (q.quoteNumber && q.quoteNumber.startsWith("DC-"))) return;
+        const st = q.status || "PENDING";
+        allCount++;
+        if (st === "APPROVED") appCount++;
+        else if (st === "REJECTED") rejCount++;
+        else pendCount++;
+      });
+
+      const cntAll = document.getElementById("saved-cnt-all");
+      if (cntAll) cntAll.textContent = allCount;
+      const cntApp = document.getElementById("saved-cnt-approved");
+      if (cntApp) cntApp.textContent = appCount;
+      const cntPend = document.getElementById("saved-cnt-pending");
+      if (cntPend) cntPend.textContent = pendCount;
+      const cntRej = document.getElementById("saved-cnt-rejected");
+      if (cntRej) cntRej.textContent = rejCount;
 
       const filtered = appState.savedQuotations.filter((q) => {
+        // Exclude Delivery Challans from Quotation saved list!
+        if (q.documentType === "CHALLAN" || (q.quoteNumber && q.quoteNumber.startsWith("DC-"))) {
+          return false;
+        }
+
+        const st = q.status || "PENDING";
+        if (_savedStatusFilter !== "ALL" && st !== _savedStatusFilter) {
+          return false;
+        }
+
+        if (selectedMonth !== "ALL" && q.date) {
+          const parts = q.date.split("/");
+          if (parts.length === 3) {
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            const year = parts[2];
+            const qMonthStr = `${monthNames[mIdx]} ${year}`;
+            if (qMonthStr !== selectedMonth) return false;
+          }
+        }
+
         const hay = `${q.quoteNumber} ${q.customerName || ""} ${q.customerCompany || ""} ${q.createdBy || ""}`.toLowerCase();
         return hay.includes(query);
       });
 
+      if (!container) return;
+
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="py-10 text-center text-xs text-slate-400">
+          <div class="py-10 text-center text-xs text-slate-400 font-semibold">
             ${appState.savedQuotations.length === 0
               ? "No saved quotations yet. Create one in the Quote tab and tap Save Quotation."
-              : "No matching quotations found."}
+              : "No matching quotations found for selected month / status filter."}
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered
-        .map((q) => {
-          const clientDisplay = q.customerCompany || q.customerName || "Walk-in / Unspecified Client";
-          const grandTotal = q.totals ? q.totals.grandTotal : 0;
-          const netProfit = q.totals ? q.totals.netProfit : 0;
-          const isLoss = netProfit < 0;
-          const creator = q.createdBy || "Roshan";
-          const isBhaiya = creator.toLowerCase() === "kishan";
-          const creatorBadgeClass = isBhaiya
-            ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-            : "bg-indigo-100 text-indigo-800 border-indigo-200";
+      container.innerHTML = filtered.map((q) => {
+        const clientDisplay = q.customerCompany || q.customerName || "Walk-in / Unspecified Client";
+        const grandTotal = q.totals ? q.totals.grandTotal : 0;
+        const netProfit = q.totals ? q.totals.netProfit : 0;
+        const isLoss = netProfit < 0;
+        const creator = q.createdBy || "Roshan";
+        const isBhaiya = creator.toLowerCase() === "kishan";
+        const creatorBadgeClass = isBhaiya
+          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : "bg-indigo-100 text-indigo-800 border-indigo-200";
 
-          const commentsArr = Array.isArray(q.comments) ? q.comments : [];
-          const latestComment = commentsArr.length > 0 ? commentsArr[commentsArr.length - 1] : null;
+        const status = q.status || "PENDING";
+        let cardBgClass = "bg-slate-50/70 border-slate-200";
+        let statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">🟡 Pending</span>`;
 
-          const secretBadge = appState.showProfits
-            ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
-                isLoss ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
-              }">
-                ${isLoss ? `Loss: -${formatCurrency(Math.abs(netProfit))}` : `Profit: +${formatCurrency(netProfit)}`}
-              </span>`
-            : "";
+        if (status === "APPROVED") {
+          cardBgClass = "bg-emerald-50/60 border-emerald-300 ring-1 ring-emerald-400/30";
+          statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-2xs">🟢 APPROVED</span>`;
+        } else if (status === "REJECTED") {
+          cardBgClass = "bg-red-50/50 border-red-200";
+          statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-600 text-white shadow-2xs">🔴 REJECTED</span>`;
+        }
 
-          return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs font-extrabold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md">
-                    ${escapeHtml(q.quoteNumber)}
-                  </span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${creatorBadgeClass}">
-                    By: ${escapeHtml(creator)}
-                  </span>
-                  <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(q.date)}</span>
-                  ${secretBadge}
+        const commentsArr = Array.isArray(q.comments) ? q.comments : [];
+        const latestComment = commentsArr.length > 0 ? commentsArr[commentsArr.length - 1] : null;
+
+        const secretBadge = appState.showProfits
+          ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+              isLoss ? "bg-red-50 text-red-700" : "bg-emerald-100 text-emerald-800"
+            }">
+              ${isLoss ? `Loss: -${formatCurrency(Math.abs(netProfit))}` : `Profit: +${formatCurrency(netProfit)}`}
+            </span>`
+          : "";
+
+        return `
+          <div class="p-3.5 rounded-xl border ${cardBgClass} flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-blue-800 bg-blue-100/90 px-2 py-0.5 rounded-md border border-blue-200">
+                  ${escapeHtml(q.quoteNumber)}
+                </span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${creatorBadgeClass}">
+                  By: ${escapeHtml(creator)}
+                </span>
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(q.date)}</span>
+                ${secretBadge}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(clientDisplay)}</div>
+              <div class="text-xs font-black text-slate-800">Grand Total: ${formatCurrency(grandTotal)}</div>
+
+              <!-- Approval Status Control Bar -->
+              <div class="flex items-center gap-1 mt-1.5 flex-wrap">
+                <span class="text-[10px] font-bold text-slate-500 mr-0.5">Status:</span>
+                ${statusBadgeHtml}
+                <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'APPROVED')" title="Mark Approved"
+                  class="px-2 py-0.5 rounded-md ${status === 'APPROVED' ? 'bg-emerald-600 text-white font-black' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold'} text-[10px] transition active:scale-95">
+                  🟢 Approve
+                </button>
+                <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'REJECTED')" title="Mark Rejected"
+                  class="px-2 py-0.5 rounded-md ${status === 'REJECTED' ? 'bg-red-600 text-white font-black' : 'bg-white hover:bg-red-50 text-red-700 border border-red-300 font-bold'} text-[10px] transition active:scale-95">
+                  🔴 Reject
+                </button>
+                <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'PENDING')" title="Reset Pending"
+                  class="px-2 py-0.5 rounded-md ${status === 'PENDING' ? 'bg-amber-500 text-white font-black' : 'bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 font-bold'} text-[10px] transition active:scale-95">
+                  🟡 Pending
+                </button>
+              </div>
+
+              ${latestComment ? `
+                <div class="mt-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 flex items-start gap-1.5">
+                  <span class="font-extrabold text-indigo-700 shrink-0">${escapeHtml(latestComment.author)}:</span>
+                  <span class="truncate">${escapeHtml(latestComment.text)}</span>
+                  ${commentsArr.length > 1 ? `<span class="text-[10px] font-bold text-slate-400 shrink-0">(+${commentsArr.length - 1})</span>` : ""}
                 </div>
-                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(clientDisplay)}</div>
-                <div class="text-xs font-extrabold text-slate-700">Grand Total: ${formatCurrency(grandTotal)}</div>
-                ${latestComment ? `
-                  <div class="mt-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 flex items-start gap-1.5">
-                    <span class="font-extrabold text-indigo-700 shrink-0">${escapeHtml(latestComment.author)}:</span>
-                    <span class="truncate">${escapeHtml(latestComment.text)}</span>
-                    ${commentsArr.length > 1 ? `<span class="text-[10px] font-bold text-slate-400 shrink-0">(+${commentsArr.length - 1})</span>` : ""}
-                  </div>
-                ` : ""}
-              </div>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', false)"
-                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  <span>Edit</span>
-                </button>
-                <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', true)"
-                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                  <span>PDF</span>
-                </button>
-                <button onclick="deleteSavedQuotation('${escapeHtml(q.quoteNumber)}')" title="Delete Quotation"
-                  class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-slate-300">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
+              ` : ""}
             </div>
-          `;
-        })
-        .join("");
 
-      lucide.createIcons();
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', false)"
+                class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Edit</span>
+              </button>
+              <button onclick="loadQuotationIntoEditor('${escapeHtml(q.quoteNumber)}', true)"
+                class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>PDF</span>
+              </button>
+              <button onclick="deleteSavedQuotation('${escapeHtml(q.quoteNumber)}')" title="Delete Quotation"
+                class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-slate-300">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      safeCreateIcons();
     }
 
     // =========================================================
@@ -2707,7 +3721,7 @@
     // =========================================================
     function openUserSelectModal() {
       document.getElementById("user-select-modal").classList.remove("hidden");
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function selectActiveUser(name) {
@@ -2741,9 +3755,9 @@
       if (labelEl) labelEl.textContent = user;
       if (btnEl) {
         if (user.toLowerCase() === "kishan") {
-          btnEl.className = "flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-xs font-extrabold border border-emerald-400/40 shadow-xs";
+          btnEl.className = "flex items-center gap-1 px-1.5 py-1 rounded-md bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 transition text-[10px] font-extrabold border border-emerald-400/30 shadow-xs";
         } else {
-          btnEl.className = "flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-xs font-extrabold border border-indigo-400/40 shadow-xs";
+          btnEl.className = "flex items-center gap-1 px-1.5 py-1 rounded-md bg-indigo-600/90 hover:bg-indigo-500 active:scale-95 transition text-[10px] font-extrabold border border-indigo-400/30 shadow-xs";
         }
       }
       updateCreatorPillUI();
@@ -2753,12 +3767,14 @@
       const pill = document.getElementById("quote-creator-pill");
       if (!pill) return;
       const creator = appState.currentQuoteCreator || appState.activeUser || "Roshan";
-      pill.textContent = `By: ${creator}`;
-      if (creator.toLowerCase() === "kishan") {
-        pill.className = "text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full";
+      const isKishan = creator.toLowerCase() === "kishan";
+      pill.innerHTML = `<i data-lucide="user" class="w-2.5 h-2.5 ${isKishan ? "text-emerald-600" : "text-indigo-500"}"></i><span>By: ${escapeHtml(creator)}</span>`;
+      if (isKishan) {
+        pill.className = "text-[9px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 rounded-md flex items-center gap-1";
       } else {
-        pill.className = "text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full";
+        pill.className = "text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.2 rounded-md flex items-center gap-1";
       }
+      safeCreateIcons();
     }
 
     function addQuoteComment() {
@@ -2827,7 +3843,7 @@
         })
         .join("");
 
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // =========================================================
@@ -2837,7 +3853,7 @@
 
     function openGoogleDriveModal() {
       document.getElementById("gdrive-modal").classList.remove("hidden");
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeGoogleDriveModal() {
@@ -3042,6 +4058,9 @@
         if (manual) showToast("Could not connect to Google Sheet");
       } finally {
         isCloudSyncing = false;
+        if (window.AndroidDownloader && window.AndroidDownloader.stopRefresh) {
+          window.AndroidDownloader.stopRefresh();
+        }
       }
     }
 
@@ -3220,6 +4239,12 @@
       const cust = getCustomerFormFields();
       const totals = recalculateQuotationTotals();
 
+      const openDoc = appState.savedQuotations.find((q) => q.quoteNumber.toLowerCase() === quoteNo.toLowerCase());
+      const isChallan = Boolean(openDoc && openDoc.documentType === "CHALLAN") || quoteNo.startsWith("DC-");
+
+      const pdfHeaderTitle = isChallan ? "DELIVERY CHALLAN" : "QUOTATION";
+      const pdfNoLabel = isChallan ? "Challan No:" : "Quotation No:";
+
       const customerBlockParts = [];
       if (cust.customerName) {
         customerBlockParts.push(`<div style="font-weight: 700; font-size: 12px; color: #0f172a;">${escapeHtml(cust.customerName)}</div>`);
@@ -3245,8 +4270,6 @@
       const hasServiceCharge = totals.serviceAmount > 0;
       const totalActualRows = validItems.length + (hasServiceCharge ? 1 : 0);
 
-      // Render ONLY actual entered items (+ Service Charge if > 0) with zero blank filler rows.
-      // If 0 items are entered at all, render 1 clean blank line so the table structure remains intact.
       const filledRowsHtml = validItems
         .map((item) => {
           const qty = Number(item.qty) || 0;
@@ -3303,7 +4326,6 @@
             </svg>
           </div>`;
 
-      // Authorized Stamp & Signature Rendering Block (Bottom-Right)
       const hasStamp = Boolean(cp.stampDataUrl);
       const hasSig = Boolean(cp.signatureDataUrl);
       let stampAndSignatureHtml = "";
@@ -3331,6 +4353,33 @@
         stampAndSignatureHtml = `<div style="height: 32px;"></div>`;
       }
 
+      const leftColumnContent = isChallan
+        ? `
+          <div style="padding-top: 10px; font-weight: 700; font-style: italic; font-size: 11px; color: #1e3a8a;">
+            Goods dispatched in good condition.<br/>
+            Thank You For Your Business
+          </div>
+        `
+        : `
+          ${termsListHtml ? `
+            <div style="font-weight: 800; font-size: 10.8px; text-decoration: underline; margin-bottom: 4px;">
+              TERMS AND CONDITIONS
+            </div>
+            <div style="margin-bottom: 9px;">
+              ${termsListHtml}
+            </div>
+          ` : ""}
+          <div style="border-top: 1px solid #cbd5e1; padding-top: 7px; font-weight: 700; font-size: 10.5px; line-height: 1.48;">
+            ${cp.bankName ? `<div>Bank Name - ${escapeHtml(cp.bankName)}</div>` : ""}
+            ${cp.accHolder ? `<div>Account Holder Name - ${escapeHtml(cp.accHolder)}</div>` : ""}
+            ${cp.accNo ? `<div>Account No - ${escapeHtml(cp.accNo)}</div>` : ""}
+            ${cp.ifsc ? `<div>IFSC - ${escapeHtml(cp.ifsc)}</div>` : ""}
+          </div>
+          <div style="margin-top: 9px; font-weight: 700; font-style: italic; font-size: 11px; color: #1e3a8a;">
+            Thank You For Your Business
+          </div>
+        `;
+
       return `
         <div style="border: 1.5px solid #0f172a; width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; background: #ffffff; box-sizing: border-box;">
 
@@ -3353,14 +4402,14 @@
                 </div>
               </td>
 
-              <!-- RIGHT SIDE: QUOTATION HEADING, QUOTE NO, DATE, VALIDITY -->
+              <!-- RIGHT SIDE: HEADING, DOC NO, DATE, VALIDITY -->
               <td style="width: 40%; background-color: #f8fafc; padding: 13px 15px; vertical-align: top; text-align: right;">
                 <div style="display: inline-block; font-size: 21px; font-weight: 800; color: #1e3a8a; letter-spacing: 1.2px; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 3px; margin-bottom: 10px;">
-                  QUOTATION
+                  ${pdfHeaderTitle}
                 </div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px;">
                   <tr>
-                    <td style="text-align: left; font-weight: 700; color: #334155; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">Quotation No:</td>
+                    <td style="text-align: left; font-weight: 700; color: #334155; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">${pdfNoLabel}</td>
                     <td style="text-align: right; font-weight: 800; color: #0f172a; padding: 4px 0; border-bottom: 1px solid #cbd5e1;">${escapeHtml(quoteNo)}</td>
                   </tr>
                   <tr>
@@ -3385,7 +4434,7 @@
             </div>
           </div>
 
-          <!-- DYNAMIC HEIGHT FLUSH FULL-WIDTH 4-COLUMN TABLE (NO BLANK FILLER SPACE) -->
+          <!-- DYNAMIC HEIGHT FLUSH FULL-WIDTH 4-COLUMN TABLE -->
           <div style="width: 100%; margin: 0; padding: 0;">
             <table style="table-layout: fixed; width: 100%; margin: 0; padding: 0; border-collapse: collapse; font-size: 11px;">
               <colgroup>
@@ -3410,28 +4459,12 @@
             </table>
           </div>
 
-          <!-- BOTTOM SECTION: TERMS & BANK DETAILS (LEFT) | SUMMARY TOTALS & STAMP/SIGNATURE (RIGHT) -->
+          <!-- BOTTOM SECTION: LEFT (TERMS OR DISPATCH NOTE) | RIGHT (TOTALS & STAMP/SIGNATURE) -->
           <table class="no-break-block" style="width: 100%; border-collapse: collapse; border-top: 1.5px solid #0f172a; margin: 0;">
             <tr>
               <!-- LEFT COLUMN (62% WIDTH) -->
               <td style="width: 62%; border-right: 1.5px solid #0f172a; padding: 10px 12px; vertical-align: top; font-size: 10.5px; line-height: 1.42; color: #0f172a;">
-                ${termsListHtml ? `
-                  <div style="font-weight: 800; font-size: 10.8px; text-decoration: underline; margin-bottom: 4px;">
-                    TERMS AND CONDITIONS
-                  </div>
-                  <div style="margin-bottom: 9px;">
-                    ${termsListHtml}
-                  </div>
-                ` : ""}
-                <div style="border-top: 1px solid #cbd5e1; padding-top: 7px; font-weight: 700; font-size: 10.5px; line-height: 1.48;">
-                  ${cp.bankName ? `<div>Bank Name - ${escapeHtml(cp.bankName)}</div>` : ""}
-                  ${cp.accHolder ? `<div>Account Holder Name - ${escapeHtml(cp.accHolder)}</div>` : ""}
-                  ${cp.accNo ? `<div>Account No - ${escapeHtml(cp.accNo)}</div>` : ""}
-                  ${cp.ifsc ? `<div>IFSC - ${escapeHtml(cp.ifsc)}</div>` : ""}
-                </div>
-                <div style="margin-top: 9px; font-weight: 700; font-style: italic; font-size: 11px; color: #1e3a8a;">
-                  Thank You For Your Business
-                </div>
+                ${leftColumnContent}
               </td>
 
               <!-- RIGHT COLUMN (38% WIDTH) -->
@@ -3486,7 +4519,7 @@
       const modal = document.getElementById("pdf-preview-modal");
       modal.classList.remove("hidden");
       scalePdfPreviewToViewport();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closePdfPreviewModal() {
@@ -3512,39 +4545,59 @@
       }
     });
 
+    function generateCustomPdfFilename() {
+      const qNo = (document.getElementById("q-number")?.value || appState.editingQuoteNumber || "Quotation").trim();
+      const name = (document.getElementById("cust-name")?.value || "").trim();
+      const comp = (document.getElementById("cust-company")?.value || "").trim();
+
+      let clientLabel = comp || name || "";
+      let cleanQNo = qNo.replace(/[^a-zA-Z0-9_-]/g, "_");
+      let cleanClient = clientLabel.replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_");
+
+      if (cleanClient) {
+        return `${cleanQNo}_${cleanClient}.pdf`;
+      }
+      return `${cleanQNo}.pdf`;
+    }
+
     async function downloadDirectA4Pdf() {
       const btn = document.getElementById("direct-download-pdf-btn");
-      const originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<span>Downloading PDF...</span>`;
+      const originalHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>Downloading PDF...</span>`;
+      }
 
       try {
-        const quoteNo = (document.getElementById("q-number").value.trim() || "VT-2026-001").replace(/[^a-zA-Z0-9_-]/g, "_");
-        const filename = `${quoteNo}.pdf`;
-
+        const filename = generateCustomPdfFilename();
         const stage = document.getElementById("offscreen-pdf-stage");
         stage.innerHTML = `<div id="offscreen-a4-target" class="a4-sheet">${buildExactVaishnoTechA4Html()}</div>`;
         const targetEl = document.getElementById("offscreen-a4-target");
 
         const opt = {
-          margin: [6, 0, 6, 0],
+          margin: [4, 0, 4, 0],
           filename: filename,
-          image: { type: "jpeg", quality: 0.98 },
+          image: { type: "jpeg", quality: 1.0 },
           pagebreak: {
             mode: ["avoid-all", "css", "legacy"]
           },
           html2canvas: {
-            scale: 2,
+            scale: 3.5,
             useCORS: true,
+            allowTaint: true,
             width: 794,
             windowWidth: 794,
             scrollX: 0,
-            scrollY: 0
+            scrollY: 0,
+            letterRendering: true,
+            logging: false,
+            dpi: 300
           },
           jsPDF: {
             unit: "mm",
             format: "a4",
-            orientation: "portrait"
+            orientation: "portrait",
+            compress: true
           }
         };
 
@@ -3561,13 +4614,220 @@
         showToast("Opening Print / Save PDF...");
         printSavePdfFallback();
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    async function sharePdfFromModal() {
+      const btn = document.getElementById("modal-share-pdf-btn");
+      const originalHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>Preparing...</span>`;
+      }
+
+      try {
+        const filename = generateCustomPdfFilename();
+        const stage = document.getElementById("offscreen-pdf-stage");
+        stage.innerHTML = `<div id="offscreen-a4-target" class="a4-sheet">${buildExactVaishnoTechA4Html()}</div>`;
+        const targetEl = document.getElementById("offscreen-a4-target");
+
+        const opt = {
+          margin: [4, 0, 4, 0],
+          filename: filename,
+          image: { type: "jpeg", quality: 1.0 },
+          pagebreak: {
+            mode: ["avoid-all", "css", "legacy"]
+          },
+          html2canvas: {
+            scale: 3.5,
+            useCORS: true,
+            allowTaint: true,
+            width: 794,
+            windowWidth: 794,
+            scrollX: 0,
+            scrollY: 0,
+            letterRendering: true,
+            logging: false,
+            dpi: 300
+          },
+          jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait",
+            compress: true
+          }
+        };
+
+        if (typeof html2pdf !== "undefined") {
+          const pdfWorker = html2pdf().set(opt).from(targetEl);
+          const pdfDataUrl = await pdfWorker.output('datauristring');
+
+          if (window.AndroidDownloader && window.AndroidDownloader.saveFile) {
+            window.AndroidDownloader.saveFile(pdfDataUrl, filename);
+          } else {
+            const pdfBlob = await pdfWorker.output('blob');
+            const pdfFile = new File([pdfBlob], filename, { type: "application/pdf" });
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+              await navigator.share({
+                title: filename,
+                text: `Quotation PDF: ${filename}`,
+                files: [pdfFile]
+              });
+            } else {
+              await pdfWorker.save();
+              showToast(`Downloaded ${filename} for sharing`);
+            }
+          }
+        } else {
+          printSavePdfFallback();
+        }
+
+        stage.innerHTML = "";
+      } catch (err) {
+        console.error("PDF Share error:", err);
+        showToast("Error generating PDF for sharing");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
       }
     }
 
     function printSavePdfFallback() {
-      window.print();
+      if (window.AndroidDownloader && window.AndroidDownloader.printDocument) {
+        window.AndroidDownloader.printDocument();
+      } else {
+        window.print();
+      }
+    }
+
+    // =========================================================
+    // GST CALCULATOR MODAL LOGIC
+    // =========================================================
+    let _gstCalcMode = "add";
+
+    function openGstCalculatorModal() {
+      document.getElementById("gst-calculator-modal").classList.remove("hidden");
+      calculateGstModalBreakdown();
+      safeCreateIcons();
+    }
+
+    function closeGstCalculatorModal() {
+      document.getElementById("gst-calculator-modal").classList.add("hidden");
+    }
+
+    function setGstCalcMode(mode) {
+      _gstCalcMode = mode;
+      const addBtn = document.getElementById("gst-calc-mode-add-btn");
+      const removeBtn = document.getElementById("gst-calc-mode-remove-btn");
+      const label = document.getElementById("gst-calc-amount-label");
+
+      if (mode === "add") {
+        addBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-amber-500 text-white shadow-xs transition";
+        removeBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        if (label) label.textContent = "Base Amount (Net ₹)";
+      } else {
+        removeBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-amber-500 text-white shadow-xs transition";
+        addBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        if (label) label.textContent = "Total Amount (Gross ₹)";
+      }
+      calculateGstModalBreakdown();
+    }
+
+    function handleGstCalcRateSelectChange() {
+      const select = document.getElementById("gst-calc-rate-select");
+      const customInput = document.getElementById("gst-calc-custom-rate");
+      if (select && customInput) {
+        if (select.value === "custom") {
+          customInput.classList.remove("hidden");
+          customInput.focus();
+        } else {
+          customInput.classList.add("hidden");
+        }
+      }
+      calculateGstModalBreakdown();
+    }
+
+    function calculateGstModalBreakdown() {
+      const amountInput = document.getElementById("gst-calc-amount-input");
+      const rateSelect = document.getElementById("gst-calc-rate-select");
+      const customRateInput = document.getElementById("gst-calc-custom-rate");
+      if (!amountInput) return;
+
+      const rawAmount = parseFloat(amountInput.value) || 0;
+      let gstPct = 18;
+      if (rateSelect) {
+        if (rateSelect.value === "custom") {
+          gstPct = parseFloat(customRateInput.value) || 0;
+        } else {
+          gstPct = parseFloat(rateSelect.value) || 18;
+        }
+      }
+
+      let net = 0;
+      let gross = 0;
+      let tax = 0;
+
+      if (_gstCalcMode === "add") {
+        net = rawAmount;
+        tax = net * (gstPct / 100);
+        gross = net + tax;
+      } else {
+        gross = rawAmount;
+        net = gross / (1 + gstPct / 100);
+        tax = gross - net;
+      }
+
+      const halfGstPct = (gstPct / 2).toFixed(1);
+      const halfTax = tax / 2;
+
+      document.getElementById("gst-calc-out-net").textContent = formatCurrency(net);
+      document.getElementById("gst-calc-out-cgst-pct").textContent = halfGstPct;
+      document.getElementById("gst-calc-out-cgst").textContent = formatCurrency(halfTax);
+      document.getElementById("gst-calc-out-sgst-pct").textContent = halfGstPct;
+      document.getElementById("gst-calc-out-sgst").textContent = formatCurrency(halfTax);
+      document.getElementById("gst-calc-out-tax").textContent = formatCurrency(tax);
+      document.getElementById("gst-calc-out-gross").textContent = formatCurrency(gross);
+    }
+
+    function copyGstCalcGrossAmount() {
+      const grossText = document.getElementById("gst-calc-out-gross")?.textContent || "";
+      const val = grossText.replace(/[^0-9.]/g, "");
+      if (val && navigator.clipboard) {
+        navigator.clipboard.writeText(val);
+        showToast(`Copied ₹${val}`);
+      }
+    }
+
+    function initTouchPullToRefresh() {
+      let touchStartY = 0;
+      let touchMoveY = 0;
+      window.addEventListener("touchstart", (e) => {
+        if (window.scrollY === 0 && e.touches.length === 1) {
+          touchStartY = e.touches[0].clientY;
+        } else {
+          touchStartY = 0;
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        if (touchStartY > 0 && e.changedTouches.length === 1) {
+          touchMoveY = e.changedTouches[0].clientY;
+          if (touchMoveY - touchStartY > 80 && window.scrollY === 0) {
+            showToast("Refreshing App...");
+            setTimeout(() => {
+              window.location.reload();
+            }, 150);
+          }
+        }
+        touchStartY = 0;
+        touchMoveY = 0;
+      }, { passive: true });
     }
 
     // =========================================================
@@ -3598,37 +4858,44 @@
 
     // Initialize App on Load
     window.addEventListener("DOMContentLoaded", () => {
-      initInlinePwaManifest();
-      loadPersistedData();
-      applyCompanyProfileToUI(true);
+      try {
+        initInlinePwaManifest();
+        initTouchPullToRefresh();
+        loadPersistedData();
+        applyCompanyProfileToUI(true);
 
-      if (!appState.activeUser) {
-        openUserSelectModal();
-      } else {
+        if (!appState.activeUser) {
+          appState.activeUser = "Roshan";
+        }
         appState.currentQuoteCreator = appState.activeUser;
         applyActiveUserUI();
-      }
 
-      const nextNo = getNextSequentialQuotationNumber();
-      document.getElementById("q-date").value = getTodayDDMMYYYY();
-      document.getElementById("q-number").value = nextNo;
-      syncHeaderQuoteBadge(nextNo);
+        const nextNo = getNextSequentialQuotationNumber();
+        const dateEl = document.getElementById("q-date");
+        if (dateEl) dateEl.value = getTodayDDMMYYYY();
+        const numEl = document.getElementById("q-number");
+        if (numEl) numEl.value = nextNo;
+        syncHeaderQuoteBadge(nextNo);
 
-      setServiceWithGst(false);
-      renderSavedClientsDropdown();
-      renderMasterClientsList();
-      updatePurchaseCounts();
-      updateSavedQuotesCount();
-      renderPurchaseItemsList();
-      renderQuotationRows();
-      renderSavedQuotationsList();
-      renderQuoteComments();
-      handleGstRateChange();
-      lucide.createIcons();
+        setServiceWithGst(false);
+        renderSavedClientsDropdown();
+        renderMasterClientsList();
+        updatePurchaseCounts();
+        updateSavedQuotesCount();
+        renderPurchaseItemsList();
+        renderQuotationRows();
+        renderSavedQuotationsList();
+        renderQuoteComments();
+        handleGstRateChange();
+        switchTab(appState.activeTab || 'start');
+        safeCreateIcons();
 
-      if (appState.gsheetWebAppUrl) {
-        updateSyncStatusUI(true, "Connected to Google Sheets", "Syncing...");
-        pullFromGoogleSheets(false);
+        if (appState.gsheetWebAppUrl) {
+          updateSyncStatusUI(true, "Connected to Google Sheets", "Syncing...");
+          pullFromGoogleSheets(false);
+        }
+      } catch (err) {
+        console.error("DOM Init error:", err);
       }
     });
 </script>
