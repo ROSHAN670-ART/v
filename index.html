@@ -772,22 +772,26 @@
                 </div>
             </div>
 
-            <!-- Status Tabs (ALL | APPROVED | PENDING | REJECTED) -->
-            <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100/90 border border-slate-200 text-center text-xs font-extrabold">
+            <!-- Status Tabs (ALL | APPROVED | COMPLETED | PENDING | REJECTED) -->
+            <div class="grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200 text-center text-[10px] sm:text-xs font-extrabold">
                 <button id="status-tab-all" onclick="setSavedStatusFilter('ALL')"
-                        class="py-1.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition">
+                        class="py-1.5 px-0.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition">
                     📁 All (<span id="saved-cnt-all">0</span>)
                 </button>
                 <button id="status-tab-approved" onclick="setSavedStatusFilter('APPROVED')"
-                        class="py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 font-bold transition">
+                        class="py-1.5 px-0.5 rounded-lg text-slate-600 hover:text-emerald-700 font-bold transition">
                     🟢 Approved (<span id="saved-cnt-approved">0</span>)
                 </button>
+                <button id="status-tab-completed" onclick="setSavedStatusFilter('COMPLETED')"
+                        class="py-1.5 px-0.5 rounded-lg text-slate-600 hover:text-blue-700 font-bold transition">
+                    🔵 Completed (<span id="saved-cnt-completed">0</span>)
+                </button>
                 <button id="status-tab-pending" onclick="setSavedStatusFilter('PENDING')"
-                        class="py-1.5 rounded-lg text-slate-600 hover:text-amber-700 font-bold transition">
+                        class="py-1.5 px-0.5 rounded-lg text-slate-600 hover:text-amber-700 font-bold transition">
                     🟡 Pending (<span id="saved-cnt-pending">0</span>)
                 </button>
                 <button id="status-tab-rejected" onclick="setSavedStatusFilter('REJECTED')"
-                        class="py-1.5 rounded-lg text-slate-600 hover:text-red-700 font-bold transition">
+                        class="py-1.5 px-0.5 rounded-lg text-slate-600 hover:text-red-700 font-bold transition">
                     🔴 Rejected (<span id="saved-cnt-rejected">0</span>)
                 </button>
             </div>
@@ -2534,7 +2538,7 @@
         quotation: q
       });
 
-      const label = newStatus === "APPROVED" ? "🟢 Approved" : (newStatus === "REJECTED" ? "🔴 Rejected" : "🟡 Pending");
+      const label = newStatus === "APPROVED" ? "🟢 Approved" : (newStatus === "COMPLETED" ? "🔵 Completed" : (newStatus === "REJECTED" ? "🔴 Rejected" : "🟡 Pending"));
       showToast(`Marked ${quoteNumber} as ${label}`);
     }
 
@@ -2554,7 +2558,7 @@
         const netProfit = q.totals ? Number(q.totals.netProfit) || 0 : 0;
         const status = q.status || "PENDING";
 
-        if (status === "APPROVED") {
+        if (status === "APPROVED" || status === "COMPLETED") {
           approvedCount++;
           approvedSales += grandTotal;
           approvedProfit += netProfit;
@@ -3504,13 +3508,13 @@
 
     function setSavedStatusFilter(status) {
       _savedStatusFilter = status;
-      ["all", "approved", "pending", "rejected"].forEach((st) => {
+      ["all", "approved", "completed", "pending", "rejected"].forEach((st) => {
         const btn = document.getElementById(`status-tab-${st}`);
         if (!btn) return;
         if (st.toUpperCase() === status) {
-          btn.className = "py-1.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition";
+          btn.className = "py-1.5 px-0.5 rounded-lg bg-slate-900 text-white shadow-xs font-black transition";
         } else {
-          btn.className = "py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition";
+          btn.className = "py-1.5 px-0.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition";
         }
       });
       renderSavedQuotationsList();
@@ -3555,6 +3559,7 @@
 
       let allCount = 0;
       let appCount = 0;
+      let compCount = 0;
       let pendCount = 0;
       let rejCount = 0;
 
@@ -3564,6 +3569,7 @@
         const st = q.status || "PENDING";
         allCount++;
         if (st === "APPROVED") appCount++;
+        else if (st === "COMPLETED") compCount++;
         else if (st === "REJECTED") rejCount++;
         else pendCount++;
       });
@@ -3572,6 +3578,8 @@
       if (cntAll) cntAll.textContent = allCount;
       const cntApp = document.getElementById("saved-cnt-approved");
       if (cntApp) cntApp.textContent = appCount;
+      const cntComp = document.getElementById("saved-cnt-completed");
+      if (cntComp) cntComp.textContent = compCount;
       const cntPend = document.getElementById("saved-cnt-pending");
       if (cntPend) cntPend.textContent = pendCount;
       const cntRej = document.getElementById("saved-cnt-rejected");
@@ -3634,6 +3642,9 @@
         if (status === "APPROVED") {
           cardBgClass = "bg-emerald-50/60 border-emerald-300 ring-1 ring-emerald-400/30";
           statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-2xs">🟢 APPROVED</span>`;
+        } else if (status === "COMPLETED") {
+          cardBgClass = "bg-blue-50/60 border-blue-300 ring-1 ring-blue-400/30";
+          statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-2xs">🔵 COMPLETED</span>`;
         } else if (status === "REJECTED") {
           cardBgClass = "bg-red-50/50 border-red-200";
           statusBadgeHtml = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-600 text-white shadow-2xs">🔴 REJECTED</span>`;
@@ -3666,13 +3677,17 @@
               <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(clientDisplay)}</div>
               <div class="text-xs font-black text-slate-800">Grand Total: ${formatCurrency(grandTotal)}</div>
 
-              <!-- Approval Status Control Bar -->
+              <!-- Approval & Completion Status Control Bar -->
               <div class="flex items-center gap-1 mt-1.5 flex-wrap">
                 <span class="text-[10px] font-bold text-slate-500 mr-0.5">Status:</span>
                 ${statusBadgeHtml}
                 <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'APPROVED')" title="Mark Approved"
                   class="px-2 py-0.5 rounded-md ${status === 'APPROVED' ? 'bg-emerald-600 text-white font-black' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold'} text-[10px] transition active:scale-95">
                   🟢 Approve
+                </button>
+                <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'COMPLETED')" title="Mark Completed Work"
+                  class="px-2 py-0.5 rounded-md ${status === 'COMPLETED' ? 'bg-blue-600 text-white font-black' : 'bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 font-bold'} text-[10px] transition active:scale-95">
+                  🔵 Completed
                 </button>
                 <button onclick="updateQuoteStatus('${escapeHtml(q.quoteNumber)}', 'REJECTED')" title="Mark Rejected"
                   class="px-2 py-0.5 rounded-md ${status === 'REJECTED' ? 'bg-red-600 text-white font-black' : 'bg-white hover:bg-red-50 text-red-700 border border-red-300 font-bold'} text-[10px] transition active:scale-95">
